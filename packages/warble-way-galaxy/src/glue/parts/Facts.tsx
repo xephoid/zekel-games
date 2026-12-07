@@ -112,7 +112,7 @@ export function LastRollDice({ last, seq }: { last: LastRoll; seq: number }) {
       : last.dice.length > 1 ? <span className="ww-last-sum"><Num>{raw}</Num></span> : null;
   }
   return (
-    <div className={`ww-last-roll ${o.cls}`} role="status" aria-label="The last roll">
+    <div key={`${last.dice.join('')}:${last.outcome}`} className={`ww-last-roll ${o.cls}`} role="status" aria-label="The last roll">
       {dice}
       <span className="ww-col" style={{ gap: 2 }}>
         {sum}

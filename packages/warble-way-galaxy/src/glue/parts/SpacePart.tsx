@@ -11,7 +11,8 @@ import type { GlueInput, LegalMove } from '@zekel/glue-kit';
 import { FAIL_TEXT, KIND, travelCard, type Fail } from '../cards.js';
 import { previewOf, reasonFor } from '../facts.js';
 import { Icon } from '../icons.js';
-import { type WwTable } from '../read.js';
+import { type Ruin, type WwTable } from '../read.js';
+import { CardFlight, useBeats } from '../motion.js';
 import { TravelCard } from '../TravelCard.js';
 import { Lbl, Num } from '../ui.js';
 import { Chance, OddsLine, Stakes } from './Facts.js';
@@ -19,6 +20,10 @@ import { RollPanel } from './RollPanel.js';
 
 export interface PartProps {
   table: WwTable;
+  /** the ruin a view ago, for the pieces' steps; undefined when there was no view before */
+  before?: Ruin | null;
+  /** the person asked for reduced motion */
+  reduced?: boolean;
   input: GlueInput;
   pressable: boolean;
   onMove(m: LegalMove): void;
@@ -39,7 +44,7 @@ export function Piles({ table, input }: { table: WwTable; input: GlueInput }) {
   return (
     <div className="ww-piles">
       <div className="ww-pile">
-        <div className="ww-pile-stack" aria-label={`Travel deck, ${table.deck.draw} cards`}>
+        <div className="ww-pile-stack" data-flip-id="ww:deck" aria-label={`Travel deck, ${table.deck.draw} cards`}>
           <span /><span />
           <span className={`ww-pile-top${table.deck.draw === 0 ? ' empty' : ''}`}><Icon name="swirl" size={48} /></span>
         </div>
@@ -47,7 +52,7 @@ export function Piles({ table, input }: { table: WwTable; input: GlueInput }) {
       </div>
       <div className="ww-pile">
         <div className={`ww-pile-small${topFace ? '' : ' none'}`} aria-label={`Discard, ${table.deck.discardCount} cards${top ? `, ${top} on top` : ''}`}>
-          {topFace ? <TravelCard face={topFace} /> : null}
+          {topFace ? <CardFlight id={topFace.id} size={0.52}><TravelCard face={topFace} /></CardFlight> : null}
         </div>
         <span>Discard · <Num>{table.deck.discardCount}</Num></span>
       </div>
@@ -106,6 +111,7 @@ function HazardOptions({ table, input, pressable, onMove, onForm }: PartProps) {
 
 export function SpacePart(props: PartProps) {
   const { table, input, phone } = props;
+  const beats = useBeats();
   // A card stays large only while the table is still resolving it; after
   // that it is the top of the discard and the big space waits for the next.
   const face = table.cardIsLive ? table.card : null;
@@ -118,7 +124,7 @@ export function SpacePart(props: PartProps) {
         {!phone && <Piles table={table} input={input} />}
         {face ? (
           <div className="ww-live" style={{ '--ww-kind-glow': kind ? `color-mix(in srgb, ${kind.colour} 25%, transparent)` : undefined } as React.CSSProperties}>
-            <TravelCard face={face} />
+            <CardFlight key={face.id} id={face.id} turn={beats.drawn} size={1.14}><TravelCard face={face} /></CardFlight>
           </div>
         ) : arriving ? (
           <div className="ww-arrive">

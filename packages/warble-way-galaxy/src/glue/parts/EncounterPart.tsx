@@ -12,6 +12,7 @@ import { previewOf, reasonFor, words } from '../facts.js';
 import { Icon } from '../icons.js';
 import { moveById, type WwTable } from '../read.js';
 import { TravelCard } from '../TravelCard.js';
+import { CardFlight, useBeats } from '../motion.js';
 import { Lbl, Num, missionTitles } from '../ui.js';
 import { Choice } from './Choice.js';
 import { RollPanel } from './RollPanel.js';
@@ -33,6 +34,7 @@ function Legs({ head, legs }: { head: string; legs: Array<{ name: string; n: str
 
 export function EncounterPart(props: PartProps) {
   const { table, input, pressable, onMove } = props;
+  const beats = useBeats();
   const face = table.card;
   const p = table.pending;
   if (!face || !p) return null;
@@ -106,7 +108,7 @@ export function EncounterPart(props: PartProps) {
     <div className="ww-main">
       <div className="ww-main-card">
         <div className="ww-card-and">
-          <div className="ww-card-side"><div className="ww-live"><TravelCard face={face} /></div></div>
+          <div className="ww-card-side"><div className="ww-live"><CardFlight key={face.id} id={face.id} turn={beats.drawn} size={0.86}><TravelCard face={face} /></CardFlight></div></div>
           <div className="ww-col" style={{ gap: 14, minWidth: 0, flex: 1 }}>
             <div className="ww-col" style={{ gap: 4 }}>
               <Lbl style={{ color: kind.colour }}>{kicker}</Lbl>
