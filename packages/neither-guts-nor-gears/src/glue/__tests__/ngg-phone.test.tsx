@@ -84,6 +84,28 @@ describe('NGnG on a phone', () => {
     }
   });
 
+  it("keeps the table's move list in the decision sheet, where it can be opened and used", () => {
+    for (const { f } of FIXTURES) {
+      const pick = vi.fn();
+      const menu = <details><summary>Moves</summary><button onClick={pick}>Any legal move</button></details>;
+      const r = render(<NggScreen input={inputFor(f.view, f.viewer, f.legalMoves)} yourTurn busy={false} interactive onMove={vi.fn()} onForm={vi.fn()} nameFor={(p) => p} menu={menu} phone />);
+      const sheet = r.container.querySelector<HTMLElement>('.ngg-phone-sheet')!;
+      expect(sheet).not.toBeNull();
+      fireEvent.click(within(sheet).getByText('Moves'));
+      fireEvent.click(within(sheet).getByText('Any legal move'));
+      expect(pick).toHaveBeenCalledTimes(1);
+      // Folding the decision hides the list too; unfolding brings it back.
+      const handle = sheet.querySelector('.ngg-phone-handle');
+      if (handle) {
+        fireEvent.click(handle);
+        expect(sheet.classList.contains('folded')).toBe(true);
+        fireEvent.click(handle);
+        expect(sheet.classList.contains('folded')).toBe(false);
+      }
+      cleanup();
+    }
+  });
+
   it('the desktop table is unchanged: no phone parts without the phone flag', () => {
     const r = draw(fixture('phase-planning'), { phone: false });
     expect(r.container.querySelector('.ngg-root.phone')).toBeNull();

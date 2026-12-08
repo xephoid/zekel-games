@@ -696,7 +696,10 @@ button.ngg-seat:focus-visible { outline: 2px solid var(--n-brand); outline-offse
 .ngg-root.phone .ngg-btn { min-height: 48px; border-radius: 11px; font-size: 14.5px; }
 .ngg-root.phone .ngg-link { min-height: 44px; }
 /* The last row of buttons stays in reach while the options scroll above it. */
-.ngg-phone-sheet .ngg-panel:last-child > .ngg-actions:last-child { position: sticky; bottom: -12px; margin: 0 -12px -12px; padding: 8px 12px 12px; background: var(--n-surface); }
+.ngg-phone-sheet .ngg-panel:is(:last-child, :has(+ .ngg-menu)) > .ngg-actions:last-child { position: sticky; bottom: -12px; margin: 0 -12px -12px; padding: 8px 12px 12px; background: var(--n-surface); }
+.ngg-phone-sheet .ngg-panel:has(+ .ngg-menu) > .ngg-actions:last-child { margin-bottom: 0; }
+/* The move list is under the decision and scrolls with it. */
+.ngg-phone-sheet .ngg-menu { flex: none; }
 .ngg-phone-sheet .ngg-actions .ngg-btn.primary { flex: 1 1 auto; }
 .ngg-phone-sheet .ngg-actions .ngg-btn:not(.primary) { min-width: 84px; }
 .ngg-phone-sheet .ngg-waiting { border: 0; padding: 4px 0; }
