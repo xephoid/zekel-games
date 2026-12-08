@@ -147,10 +147,10 @@
 .ww-pile-stack > span:nth-child(2) { left: 3px; top: 3px; background: #161d3e; }
 .ww-pile-stack > .ww-pile-top { left: 0; top: 0; background: #1a2042; border: 2px solid #FFD700; display: flex; align-items: center; justify-content: center; color: #FFD700; }
 .ww-pile-top.empty { border-style: dashed; color: #4a5384; }
-.ww-pile-small { transform: scale(.52); transform-origin: top center; width: 104px; height: 151px; }
-.ww-pile-small > .ww-tc { transform: rotate(-4deg); opacity: .85; }
-.ww-live { transform: scale(1.14); transform-origin: top center; margin: 0 14px 40px; }
-.ww-live > .ww-tc { box-shadow: 0 0 0 4px var(--ww-kind-glow, rgba(173, 144, 247, .25)), 0 18px 40px rgba(0, 0, 0, .45); }
+.ww-pile-small { width: 104px; height: 151px; }
+.ww-pile-small .ww-tc { transform: rotate(-4deg); opacity: .85; }
+.ww-live { margin: 0; }
+.ww-live .ww-tc { box-shadow: 0 0 0 4px var(--ww-kind-glow, rgba(173, 144, 247, .25)), 0 18px 40px rgba(0, 0, 0, .45); }
 .ww-options { display: flex; flex-direction: column; gap: 12px; width: 268px; }
 .ww-option { text-align: left; cursor: pointer; font: inherit; color: #e8e4d8; background: #1a2042; border: 1.5px solid #4a5384; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
 .ww-option.sel { color: #ece8dc; background: #1f2650; border: 3px solid #FFD700; }
@@ -426,7 +426,7 @@
 .ww-way-btn:focus-visible, .ww-carrier:focus-visible, .ww-help-btn:focus-visible { outline: 2px solid #FFD700; outline-offset: 2px; }
 .ww-card-and { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
 .ww-card-side { flex: none; width: 200px; display: flex; justify-content: center; }
-.ww-card-side .ww-live { margin: 0; transform: scale(.86); transform-origin: top center; height: 252px; }
+.ww-card-side .ww-live { margin: 0; height: 252px; }
 .ww-card-side .ww-pirate-card { width: 200px; }
 .ww-card-side .ww-pirate-pic { height: 110px; }
 .ww-card-side .ww-pirate-pic .ww-gxi, .ww-card-side .ww-pirate-pic > span:first-child { transform: scale(.7); }
@@ -440,7 +440,7 @@
 .ww-carrier:hover:not(:disabled) { border-color: #FFD700; }
 .ww-carrier:disabled { opacity: .45; cursor: default; }
 .ww-arrive { width: 228px; min-height: 240px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px; border-radius: 16px; border: 1.5px solid #FFD700; background: #1a2042; }
-.ww-pile-small.none { border-radius: 10px; border: 1.5px dashed #4a5384; transform: none; width: 104px; height: 78px; }
+.ww-pile-small.none { border-radius: 10px; border: 1.5px dashed #4a5384; width: 104px; height: 78px; }
 .ww-leg-detail { font-size: 11px; color: inherit; opacity: .8; }
 .ww-galaxy-away { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 2px 8px; border-radius: 999px; border: 1px solid #FFD700; color: #FFD700; font-size: 11px; font-weight: 600; }
 
@@ -472,3 +472,36 @@
 .ww-phone .ww-help-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .ww-phone .ww-options.wide { min-width: 0; width: 100%; }
 .ww-way .ww-stake { grid-template-columns: 42px minmax(0, 1fr); gap: 8px; }
+
+/* Motion (build item 7, motion.tsx): the beats that happen to a thing where it is. */
+.ww-turn { animation: ww-turn .42s ease-out both; }
+@keyframes ww-turn { from { transform: perspective(700px) rotateY(88deg); filter: brightness(.35); } to { transform: perspective(700px) rotateY(0); filter: none; } }
+/* A lost plate flashes and cracks, and the gold of it drops away. */
+.ww-plate-slot { position: relative; display: block; }
+.ww-plate-slot > .ww-plate { display: flex; }
+.ww-plate.cracking { animation: ww-crack .5s steps(1) both; }
+@keyframes ww-crack { 0% { background: #fff; } 20% { background: #ff7a7f; } 40% { background: #f2b544; } 60% { background: #ff7a7f; } 100% { background: #262e5c; } }
+.ww-plate.shard { position: absolute; inset: 0; background: #f2b544; pointer-events: none; animation: ww-shard .9s cubic-bezier(.5, 0, .9, .5) .3s both; }
+@keyframes ww-shard { to { transform: translateY(34px) rotate(24deg); opacity: 0; } }
+/* A stamp comes down from above the row and lands. (translate and scale, so its own tilt stays.) */
+.ww-stamp.thump { animation: ww-thump .34s cubic-bezier(.6, 0, 1, .6) .12s both; }
+@keyframes ww-thump { from { scale: 2.6; opacity: 0; } 20% { opacity: 1; } to { scale: 1; opacity: 1; } }
+.ww-ship.swapped { animation: ww-swap .8s steps(1) both; }
+@keyframes ww-swap { 0% { opacity: 0; } 12% { opacity: 1; translate: -6px 0; } 24% { opacity: .15; } 38% { opacity: 1; translate: 5px 0; } 52% { opacity: .35; } 66%, 100% { opacity: 1; translate: 0; } }
+/* The dice settle, then slide together into their pairs, and the brackets close round them. */
+.ww-pair { animation: ww-bracket .3s ease-out .55s both; }
+.ww-pair .ww-die-wrap { animation: ww-sort .4s ease-out .4s both; }
+.ww-pair.yours .ww-die-wrap { --ww-sort-from: 26px; }
+.ww-pair.theirs .ww-die-wrap { --ww-sort-from: -26px; }
+@keyframes ww-bracket { from { border-color: transparent; } }
+@keyframes ww-sort { from { translate: var(--ww-sort-from, 0) -10px; } }
+.ww-cell-piece { display: flex; position: relative; z-index: 2; }
+@keyframes ww-appear { from { opacity: 0; } }
+[data-motion='reduced'] :is(.ww-turn, .ww-plate.cracking, .ww-stamp.thump, .ww-ship.swapped) { animation: ww-appear .36s ease both; }
+[data-motion='reduced'] :is(.ww-pair, .ww-pair .ww-die-wrap) { animation: none; }
+[data-motion='reduced'] .ww-plate.shard { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ww-turn, .ww-plate.cracking, .ww-stamp.thump, .ww-ship.swapped { animation: ww-appear .36s ease both !important; }
+  .ww-pair, .ww-pair .ww-die-wrap { animation: none !important; }
+  .ww-plate.shard { display: none; }
+}

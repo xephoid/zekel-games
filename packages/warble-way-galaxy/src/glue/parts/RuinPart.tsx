@@ -16,6 +16,7 @@ import { ATTACKERS, faceUrl } from '../faces.js';
 import { Hologram } from '../holo.js';
 import { Icon, type IconName } from '../icons.js';
 import { previewOf, words } from '../facts.js';
+import { useRuinSteps } from '../motion.js';
 import { cellId, cellRC, moveById, type Ruin, type RuinAttack, type WwTable } from '../read.js';
 import { GoldButton, Lbl, Num, Token } from '../ui.js';
 import { Choice } from './Choice.js';
@@ -90,10 +91,14 @@ interface MapProps {
   reach?: string[];
   /** a badge on a square: which attacker has been placed there */
   labels?: Record<string, string>;
+  /** the ruin a view ago, and whether to hold still, for the pieces' steps */
+  before?: Ruin | null; reduced?: boolean;
 }
 
 /** The 9 × 9 map, from the base grid (the reference data) with the live overlay. */
-export function RuinMap({ ruin, terrain: T, tile, captainRace, crewRaces, tap, tappable, chosenStart, chosenSpots = [], picking, targets = [], acting, note, reach = [], labels = {} }: MapProps) {
+export function RuinMap({ ruin, terrain: T, tile, captainRace, crewRaces, tap, tappable, chosenStart, chosenSpots = [], picking, targets = [], acting, note, reach = [], labels = {}, before, reduced = false }: MapProps) {
+  const section = useRef<HTMLElement | null>(null);
+  useRuinSteps(section, ruin, before, reduced);
   const rows = ruin.rows;
   const n = rows.length || 9;
   const gap = 5;
@@ -130,15 +135,17 @@ export function RuinMap({ ruin, terrain: T, tile, captainRace, crewRaces, tap, t
       const inner = (
         <>
           {foe && (
-            <span className="ww-cell-foe" style={{ width: foeSize, height: foeSize }}>
+            <span className="ww-cell-foe" data-piece={`foe:${foe.id}`} style={{ width: foeSize, height: foeSize }}>
               {faceUrl(roster[foe.index % 3]!) ? <Hologram src={faceUrl(roster[foe.index % 3]!)!} kind="red" size={foeSize} style={{ border: '3px solid #f07070', borderRadius: '50%', boxShadow: '0 0 0 4px rgba(240,112,112,.18), 0 0 16px rgba(240,112,112,.7)' }} /> : <Icon name="skull" size={foeSize} />}
               <span className="ww-cell-badge">{foe.id} +{foe.atk}</span>
             </span>
           )}
           {token && !foe && (
+            <span className="ww-cell-piece" data-piece={`party:${token.name}`}>{
             token.unnamed
               ? <Token race="redshirt" size={foeSize} ring="#f07070" glow="0 0 10px rgba(240,112,112,.5)" label={token.name} />
               : <Token race={token.captain ? captainRace : (crewRaces[token.name] ?? '')} size={foeSize} ring={token.captain ? '#FFD700' : T.accent} glow={token.captain ? '0 0 16px rgba(255,215,0,.6)' : `0 0 12px ${T.accent}`} label={token.name} />
+            }</span>
           )}
           {mark && <span className="ww-cell-mark" style={{ color: mark.colour || T.accent }}><Icon name={mark.icon} size={Math.round(tile * mark.scale)} /></span>}
           {labels[id] && !foe && <span className="ww-cell-badge place">{labels[id]}</span>}
@@ -153,7 +160,7 @@ export function RuinMap({ ruin, terrain: T, tile, captainRace, crewRaces, tap, t
   const centre = (cell: string) => { const p = cellRC(cell)!; return { x: (p.c - 1) * (tile + gap) + tile / 2, y: (p.r - 1) * (tile + gap) + tile / 2 }; };
   const nums = Array.from({ length: n }, (_, i) => i + 1);
   return (
-    <section className="ww-map" aria-label={`Ruin map ${ruin.map}`} style={{ ...T.section, '--ww-map-accent': T.accent, '--ww-map-edge': T.edge, '--ww-map-num': T.num, '--ww-gap': `${gap}px` } as CSSProperties}>
+    <section ref={section} className="ww-map" aria-label={`Ruin map ${ruin.map}`} style={{ ...T.section, '--ww-map-accent': T.accent, '--ww-map-edge': T.edge, '--ww-map-num': T.num, '--ww-gap': `${gap}px` } as CSSProperties}>
       <span className="ww-map-corner tl" /><span className="ww-map-corner tr" /><span className="ww-map-corner bl" /><span className="ww-map-corner br" />
       <Lbl className="ww-map-label">{ruin.map} · {T.label}</Lbl>
       <Num className="ww-map-note">{note}</Num>
@@ -335,7 +342,7 @@ export function RuinSetupPart(props: PartProps & { right: (node: JSX.Element) =>
   );
   const map = (
     <RuinMap
-      ruin={ruin} terrain={T} tile={phone ? 30 : 64} captainRace={table.me?.race ?? ''} crewRaces={crewRacesOf(table)}
+      ruin={ruin} before={props.before} reduced={props.reduced} terrain={T} tile={phone ? 30 : 64} captainRace={table.me?.race ?? ''} crewRaces={crewRacesOf(table)}
       picking chosenStart={start} chosenSpots={placed} labels={labels} note={`setup${threat !== null ? ` · threat ${threat}` : ''}`}
       tappable={(_, g) => pressable && (g === 'S' || g === 'A')} tap={(id) => { const g = ruin.rows[cellRC(id)!.r - 1]?.[cellRC(id)!.c - 1]; if (g === 'S') setStart(id); else if (g === 'A') tapSpot(id); }}
     />
@@ -483,7 +490,7 @@ export function RuinRoundPart(props: PartProps & { right: (node: JSX.Element) =>
   );
   const map = (
     <RuinMap
-      ruin={ruin} terrain={T} tile={phone ? 30 : 64} captainRace={table.me?.race ?? ''} crewRaces={crewRacesOf(table)}
+      ruin={ruin} before={props.before} reduced={props.reduced} terrain={T} tile={phone ? 30 : 64} captainRace={table.me?.race ?? ''} crewRaces={crewRacesOf(table)}
       acting={acting} targets={targets} reach={reach} note={`threat ${ruin.threat} · round ${ruin.round}`}
       tappable={(id, g) => pressable && !!moveT && g !== '#' && g !== '~' && free(id) && (!knowsReach || reach.includes(id))}
       tap={(id) => { if (id === ruin.goalCell || glyphAt(id) === 'G') setGoalAsk(true); else stepTo(id); }}

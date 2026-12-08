@@ -8,8 +8,10 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { GameScreenProps } from '@zekel/glue-kit';
+import { useReducedMotion } from '@zekel/primitives';
 import { asStr } from '@zekel/glue-kit';
 import { readTable, type WwTable } from './read.js';
+import { BeatsProvider, beatsBetween } from './motion.js';
 import { Credits, CrewPanel, DamagePlates, GalaxyStrip, JourneyPanel, Lbl, Num, Sheet, ShipPanel, legWords, missionTitles } from './ui.js';
 import { Icon } from './icons.js';
 import { SpacePart, type PartProps } from './parts/SpacePart.js';
@@ -42,15 +44,20 @@ const ruinHasBoard = (table: WwTable) => !!table.ruin && table.ruin.party.length
 export function WwScreen(props: GameScreenProps) {
   const { input, yourTurn, busy, interactive, onMove, onForm, onDraw, sideSlot, phone, caption } = props;
   const table = useMemo(() => readTable(input.view, input.reference), [input.view, input.reference]);
+  // The view a moment ago, read the same way, for what moved since (motion.tsx).
+  const before = useMemo(() => (input.previous ? readTable(input.previous, input.reference) : null), [input.previous, input.reference]);
+  const moveType = input.engineMove?.['type'];
+  const beats = useMemo(() => (table ? beatsBetween(before, table, moveType) : null), [before, table, moveType]);
+  const reduced = useReducedMotion();
   const [tab, setTab] = useState<'now' | 'sheet' | 'ship' | 'journey'>('now');
   // A new moment starts at the top of the board, where its heading is. (A
   // layout effect, so a roll panel that then brings itself into view still can.)
   const root = useRef<HTMLDivElement | null>(null);
   const where = table ? `${modeOf(table)}:${table.pending?.kind ?? ''}:${asStr(table.pending?.['reason'])}:${table.combat?.stage ?? ''}` : '';
   useLayoutEffect(() => { root.current?.closest('.table-board')?.scrollTo?.({ top: 0 }); }, [where]);
-  if (!table) return null;
+  if (!table || !beats) return null;
   const pressable = interactive && yourTurn && !busy;
-  const part: PartProps = { table, input, pressable, onMove, onForm, onDraw: interactive ? onDraw : undefined, phone, sideOut: !!sideSlot };
+  const part: PartProps = { table, before: input.previous ? before?.ruin ?? null : undefined, reduced, input, pressable, onMove, onForm, onDraw: interactive ? onDraw : undefined, phone, sideOut: !!sideSlot };
   const mode = modeOf(table);
   const p = table.pending;
   const overlay = p?.kind === 'level_up' ? <LevelUp {...part} /> : p?.kind === 'release_crew' ? <ReleaseCrew {...part} /> : p?.kind === 'res_discard' ? <DeparturePeek {...part} /> : null;
@@ -69,6 +76,7 @@ export function WwScreen(props: GameScreenProps) {
   if (phone) {
     const leg = table.journey.find((l) => l.current);
     return (
+      <BeatsProvider value={beats}>
       <div className="ww-screen ww-phone" ref={root}>
         <div className="ww-phone-strip">
           <div className="ww-row between">
@@ -91,6 +99,7 @@ export function WwScreen(props: GameScreenProps) {
         </nav>
         {overlay}
       </div>
+      </BeatsProvider>
     );
   }
 
@@ -112,6 +121,7 @@ export function WwScreen(props: GameScreenProps) {
     rightNode = right(<><JourneyPanel table={table} reference={input.reference} /><ShipPanel table={table} input={input} /><CrewPanel table={table} input={input} /></>);
   }
   return (
+    <BeatsProvider value={beats}>
     <div className="ww-screen" data-mode={mode} ref={root}>
       <div className="ww-strip">
         {steps ?? <GalaxyStrip table={table} reference={input.reference} />}
@@ -126,6 +136,7 @@ export function WwScreen(props: GameScreenProps) {
       {yourTurn && <div className="ww-menu"><MoveList input={input} pressable={pressable} onMove={onMove} /></div>}
       {overlay}
     </div>
+    </BeatsProvider>
   );
 }
 

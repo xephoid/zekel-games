@@ -17,6 +17,7 @@ import { abilityWords, percent, previewOf, reasonFor, type RollFacts } from '../
 import { Icon, type IconName } from '../icons.js';
 import { moveById, type WwTable } from '../read.js';
 import { ActionCard, CrewPanel, GoldButton, Lbl, Num, ShipPanel, Token, scoreLine } from '../ui.js';
+import { useBeats } from '../motion.js';
 import { Chance, RollBrief, partWords } from './Facts.js';
 import { RollPanel } from './RollPanel.js';
 import type { PartProps } from './SpacePart.js';
@@ -40,6 +41,8 @@ interface MainProps extends PartProps { pick: Pick; setPick(p: Pick): void }
 
 export function HabitatMain({ table, input, phone, pick, setPick }: MainProps) {
   const h = table.habitat;
+  const beats = useBeats();
+  const thump = (kind: string, index: number) => (beats.stamped.has(`${kind}:${index}`) ? ' thump' : '');
   if (!h) return null;
   const find = (id: string) => moveById(input.legalMoves, id);
   const pips = /complete (\d+) missions \(any result; (\d+) done\)/.exec(h.progression);
@@ -79,9 +82,9 @@ export function HabitatMain({ table, input, phone, pick, setPick }: MainProps) {
             const check = previewOf(mv)?.check;
             return (
               <button key={mid} type="button" className={`ww-mrow${stamp ? ' done' : ''}${sel('mission', mid) ? ' sel' : ''}${!mv && !stamp ? ' idle' : ''}`} style={{ gridTemplateColumns: '46px minmax(0, 1fr) auto' }} disabled={!!stamp} aria-pressed={sel('mission', mid)} onClick={() => toggle('mission', mid)} aria-label={`${m.title}${stamp ? `, ${stamp.word.toLowerCase()}` : mv ? '' : ', not on offer'}`}>
-                <span className="ww-mrow-chip"><Lbl style={{ fontSize: 11, letterSpacing: '.08em' }}>{m.ability ?? `R${m.depth}`}</Lbl>{m.depth ? <Icon name="chest" size={14} /> : <Num style={{ fontSize: 14, lineHeight: 1 }}>{m.need}</Num>}</span>
+                <span className="ww-mrow-chip" data-flip-id={`ww:mission:${mid}`}><Lbl style={{ fontSize: 11, letterSpacing: '.08em' }}>{m.ability ?? `R${m.depth}`}</Lbl>{m.depth ? <Icon name="chest" size={14} /> : <Num style={{ fontSize: 14, lineHeight: 1 }}>{m.need}</Num>}</span>
                 <span className="ww-mrow-mid"><span className="ww-mrow-name">{m.title}</span><span className="ww-mrow-meta">{m.distance} away · {m.credits.toLocaleString('en-US')}c · {m.xp} XP{m.depth ? ' · a ruin, no roll' : ''}</span>{!mv && !stamp && <span className="ww-mrow-shut">{table.pending ? 'after this roll' : m.ability ? `no one aboard has ${m.ability}` : 'not on offer'}</span>}</span>
-                <span className="ww-mrow-end">{stamp ? <span className={`ww-stamp ${stamp.cls}`}>{stamp.word}</span> : check ? <Chance chance={check.chance} /> : null}</span>
+                <span className="ww-mrow-end">{stamp ? <span className={`ww-stamp ${stamp.cls}${thump('mission', m.index)}`}>{stamp.word}</span> : check ? <Chance chance={check.chance} /> : null}</span>
               </button>
             );
           })}
@@ -94,9 +97,9 @@ export function HabitatMain({ table, input, phone, pick, setPick }: MainProps) {
             const key = s.id ?? String(s.index);
             return (
               <button key={s.index} type="button" className={`ww-mrow${sold ? ' done' : ''}${sel('shop', key) ? ' sel' : ''}${!mv && !sold ? ' idle' : ''}`} style={{ gridTemplateColumns: '26px minmax(0, 1fr) auto' }} disabled={sold} aria-pressed={sel('shop', key)} onClick={() => toggle('shop', key)} aria-label={`${s.title}, ${s.cost}c${sold ? ', sold' : mv ? '' : ', not on offer'}`}>
-                <Icon name={ITEM_ICON(s.type)} size={22} />
+                <span data-flip-id={`ww:shop:${s.title}`}><Icon name={ITEM_ICON(s.type)} size={22} /></span>
                 <span className="ww-mrow-mid"><span className="ww-mrow-name">{s.title}</span><span className="ww-mrow-meta">{s.meta || s.name}</span></span>
-                <span className="ww-mrow-end"><Num style={{ fontSize: 14 }}>{s.cost.toLocaleString('en-US')}c</Num>{sold && <span className="ww-stamp grey">SOLD</span>}</span>
+                <span className="ww-mrow-end"><Num style={{ fontSize: 14 }}>{s.cost.toLocaleString('en-US')}c</Num>{sold && <span className={`ww-stamp grey${thump('shop', s.index)}`}>SOLD</span>}</span>
               </button>
             );
           })}
@@ -111,9 +114,9 @@ export function HabitatMain({ table, input, phone, pick, setPick }: MainProps) {
             const roll = previewOf(mv)?.roll;
             return (
               <button key={b.index} type="button" className={`ww-mrow${stamp ? ' done' : ''}${sel('cantina', key) ? ' sel' : ''}${rolling ? ' rolling' : !mv && !stamp ? ' idle' : ''}`} style={{ gridTemplateColumns: '38px minmax(0, 1fr) auto' }} disabled={!!stamp || rolling} aria-pressed={sel('cantina', key)} onClick={() => toggle('cantina', key)} aria-label={`${b.title}${stamp ? `, ${stamp.word.toLowerCase()}` : ''}`}>
-                <span style={{ opacity: stamp ? .5 : 1 }}><Token race={b.race} size={36} /></span>
+                <span style={{ opacity: stamp ? .5 : 1 }} data-flip-id={`ww:recruit:${b.title}`}><Token race={b.race} size={36} /></span>
                 <span className="ww-mrow-mid"><span className="ww-mrow-name">{b.title}</span><span className="ww-mrow-meta">{b.race.charAt(0).toUpperCase() + b.race.slice(1)}{b.idealized ? ` · idealizes ${b.idealized}` : ''}{b.need ? ` · need ${b.need}` : ''}</span></span>
-                <span className="ww-mrow-end"><Num style={{ fontSize: 13, textAlign: 'right', lineHeight: 1.25 }}>{b.chips.map((c) => <span key={c} style={{ display: 'block' }}>{c}</span>)}</Num>{stamp ? <span className={`ww-stamp ${stamp.cls}`}>{stamp.word}</span> : roll ? <Chance chance={roll.chance} /> : null}</span>
+                <span className="ww-mrow-end"><Num style={{ fontSize: 13, textAlign: 'right', lineHeight: 1.25 }}>{b.chips.map((c) => <span key={c} style={{ display: 'block' }}>{c}</span>)}</Num>{stamp ? <span className={`ww-stamp ${stamp.cls}${thump('cantina', b.index)}`}>{stamp.word}</span> : roll ? <Chance chance={roll.chance} /> : null}</span>
               </button>
             );
           })}

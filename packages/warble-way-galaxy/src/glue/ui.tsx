@@ -7,6 +7,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Hologram } from './holo.js';
+import { legKey, useBeats } from './motion.js';
 import { Icon, type IconName } from './icons.js';
 import { faceUrl } from './faces.js';
 import { platesLit, type Being, type Captain, type Leg, type Ship, type WwTable } from './read.js';
@@ -78,12 +79,16 @@ export function AngerDots({ anger }: { anger: number }) {
 /** The ship's damage track: four chevron plates that go dark as they are lost, and the lost ring. */
 export function DamagePlates({ ship, height = 26 }: { ship: Ship; height?: number }) {
   const lit = platesLit(ship.damage);
+  const { cracked } = useBeats();
   return (
     <div className="ww-plates" aria-label={`Ship ${ship.damage}, ${lit} of 4 plates`} style={{ '--ww-plate-h': `${height}px` } as CSSProperties}>
       <span className="ww-plates-lost" title="Ship lost"><Icon name="rays" size={Math.round(height * 0.56)} /></span>
       <div className="ww-plates-row">
         {[1, 2, 3, 4].map((i) => (
-          <span key={i} className={i <= lit ? 'ww-plate on' : 'ww-plate'}>{i > lit && <Icon name="crack" size={Math.round(height * 0.42)} />}</span>
+          <span key={i} className="ww-plate-slot">
+            <span className={`ww-plate${i <= lit ? ' on' : ''}${cracked.includes(i) ? ' cracking' : ''}`}>{i > lit && <Icon name="crack" size={Math.round(height * 0.42)} />}</span>
+            {cracked.includes(i) && <span className="ww-plate shard" aria-hidden="true" />}
+          </span>
         ))}
       </div>
     </div>
@@ -95,6 +100,7 @@ const DAMAGE_WORD: Record<string, string> = { pristine: 'PRISTINE', used: 'USED'
 /** The ship panel: name in the captain's hand, the plates, the numbers, the parts. */
 export function ShipPanel({ table, input, compact }: { table: WwTable; input?: GlueInput; compact?: boolean }) {
   const ship = table.ship;
+  const { swapped } = useBeats();
   if (!ship) return null;
   const aboard = 1 + table.crew.length;
   const lit = platesLit(ship.damage);
@@ -104,7 +110,7 @@ export function ShipPanel({ table, input, compact }: { table: WwTable; input?: G
   const st = words(input?.reference ?? null, 'ship_text');
   const parts = table.items.filter((i) => ship.parts.includes(i.id));
   return (
-    <Panel className="ww-ship" aria-label="Ship">
+    <Panel key={ship.name} className={`ww-ship${swapped ? ' swapped' : ''}`} aria-label="Ship">
       <div className="ww-row between">
         <span className="ww-row"><span style={{ color: '#FFD700' }}><Icon name="ship" size={24} /></span><span className="ww-hand ww-ship-name">{ship.name}</span></span>
         <Lbl className="ww-dim">SHIP</Lbl>
@@ -133,9 +139,10 @@ export function scoreLine(b: Being): string {
   return parts.join(' · ');
 }
 
-export function CrewRow({ b, ring = '#e8b64a', size = 52, aside, gear = [] }: { b: Being; ring?: string; size?: number; aside?: ReactNode; gear?: Array<{ id: string; title: string; effect: string }> }) {
+export function CrewRow({ b, ring = '#e8b64a', size = 52, aside, gear = [], from }: { b: Being; ring?: string; size?: number; aside?: ReactNode; gear?: Array<{ id: string; title: string; effect: string }>; /** the card they came aboard from */ from?: string }) {
+  const { arrived } = useBeats();
   return (
-    <div className="ww-crew-row">
+    <div className="ww-crew-row" data-flip-id={`ww:crew:${b.name}`} data-flip-from={[`ww:recruit:${b.title}`, ...(from ? [`ww:card:${from}`] : [])].join('|')} data-flip-ghost={arrived.has(`crew:${b.name}`) ? '' : undefined}>
       <Token race={b.race} size={size} ring={ring} label={`${b.title}, ${b.race}`} />
       <div className="ww-col" style={{ flex: 1, gap: 2, minWidth: 0 }}>
         <span className="ww-hand ww-crew-name">{b.title}</span>
@@ -156,7 +163,7 @@ export function Counters({ table, small, input }: { table: WwTable; small?: bool
     <div className={`ww-counters${small ? ' small' : ''}`}>
       <div className="ww-counter red">
         <div className="ww-row between"><Lbl>RED SHIRTS</Lbl><Num>{n}{table.unnamedCap !== null && <span className="ww-dim">/{table.unnamedCap}</span>}</Num></div>
-        <div className="ww-row" style={{ gap: 5 }}>{Array.from({ length: n }, (_, i) => <Token key={i} race="redshirt" size={small ? 18 : 22} ring="#e8b64a" glow="0 0 6px rgba(240,112,112,.6)" />)}</div>
+        <div className="ww-row" style={{ gap: 5 }}>{Array.from({ length: n }, (_, i) => <span key={i} data-flip-id={`ww:shirt:${i}`}><Token race="redshirt" size={small ? 18 : 22} ring="#e8b64a" glow="0 0 6px rgba(240,112,112,.6)" /></span>)}</div>
         {!small && ct['red_shirts'] && <span className="ww-tiny">{ct['red_shirts']}</span>}
       </div>
       <div className="ww-counter pink">
@@ -173,7 +180,7 @@ export function CrewPanel({ table, input }: { table: WwTable; input?: GlueInput 
   return (
     <Panel className="ww-crew" aria-label="Crew">
       <div className="ww-row between"><Lbl className="ww-dim">CREW</Lbl><span className="ww-dim" style={{ fontSize: 12 }}>{open} open berth{open === 1 ? '' : 's'}</span></div>
-      {table.crew.map((b) => <CrewRow key={b.name} b={b} gear={table.items.filter((i) => i.wornBy === b.name)} />)}
+      {table.crew.map((b) => <CrewRow key={b.name} b={b} from={table.card?.id} gear={table.items.filter((i) => i.wornBy === b.name)} />)}
       {table.crew.length === 0 && <span className="ww-dim" style={{ fontSize: 12 }}>No crew yet. The cantina and the ♥ cards are where they come from.</span>}
       <Counters table={table} input={input} />
     </Panel>
@@ -186,12 +193,13 @@ const LEG_ICON = (l: Leg): IconName => (l.kind === 'habitat_transfer' ? 'ringed'
 export function JourneyPanel({ table, reference }: { table: WwTable; reference: GameReferenceResponse | null }) {
   const legs = table.journey;
   const titles = missionTitles(reference);
+  const { arrived } = useBeats();
   return (
     <Panel className="ww-journey" aria-label="Journey">
       <div className="ww-row between"><Lbl className="ww-dim">JOURNEY</Lbl><span className="ww-dim"><Icon name="rocket" size={20} /></span></div>
       {legs.length === 0 && <span className="ww-dim" style={{ fontSize: 12 }}>Docked. Nothing on the stack.</span>}
       {legs.map((l, i) => (
-        <div key={i} className={`ww-leg${l.current ? ' current' : i === legs.length - 1 && legs.length > 1 ? ' paused' : ''}`}>
+        <div key={legKey(l)} data-flip-id={`ww:leg:${legKey(l)}`} data-flip-from={[`ww:mission:${l.missionId}`, ...(table.card ? [`ww:card:${table.card.id}`] : [])].join('|')} data-flip-ghost={arrived.has(`leg:${legKey(l)}`) ? '' : undefined} className={`ww-leg${l.current ? ' current' : i === legs.length - 1 && legs.length > 1 ? ' paused' : ''}`}>
           <Icon name={LEG_ICON(l)} size={20} />
           <span className="ww-col" style={{ flex: 1, minWidth: 0 }}><span>{legWords(l, titles)}</span>{legDetail(l) && <span className="ww-leg-detail">{legDetail(l)}</span>}</span>
           <span title="Cards left on this leg"><Num>{l.cardsRemaining}</Num></span>
@@ -327,6 +335,7 @@ function SheetHelp({ table, reference, onClose }: { table: WwTable; reference: G
 export function Sheet({ table, reference, compact }: { table: WwTable; reference: GameReferenceResponse | null; compact?: boolean }) {
   const me = table.me;
   const [help, setHelp] = useState(false);
+  const { arrived } = useBeats();
   if (!me) return null;
   const groups = statGroups(reference);
   const by = Object.fromEntries(me.abilities.map((a) => [a.code, a]));
@@ -386,7 +395,7 @@ export function Sheet({ table, reference, compact }: { table: WwTable; reference
             <Lbl className="ww-dim">HOLDING</Lbl>
             <div className="ww-inv">
               {held.map((i) => (
-                <span key={i.id} className="ww-inv-slot on" title={i.effect || undefined}>
+                <span key={i.id} data-flip-id={`ww:item:${i.id}`} data-flip-from={`ww:shop:${i.title}`} data-flip-ghost={arrived.has(`item:${i.id}`) ? '' : undefined} className="ww-inv-slot on" title={i.effect || undefined}>
                   <Icon name={i.type === 'weapon' ? 'gun' : i.type === 'armor' ? 'armor' : 'drink'} size={22} />
                   <Num style={{ fontSize: 9.5 }}>{i.title}</Num>
                   {i.wornBy !== null ? <span className="ww-inv-who">{wearer(i.wornBy)}</span> : i.type !== 'consumable' ? <span className="ww-inv-who loose">not worn</span> : null}

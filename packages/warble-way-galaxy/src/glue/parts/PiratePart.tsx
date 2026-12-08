@@ -11,6 +11,7 @@ import { Icon, type IconName } from '../icons.js';
 import { moveById, type WwTable } from '../read.js';
 import { Lbl, Num, GoldButton } from '../ui.js';
 import { Hologram } from '../holo.js';
+import { CardFlight, useBeats } from '../motion.js';
 import { faceUrl } from '../faces.js';
 import { Choice } from './Choice.js';
 import { RollPanel } from './RollPanel.js';
@@ -43,6 +44,7 @@ export function PirateSteps({ table }: { table: WwTable }) {
 
 /** The pirate's card: the ship icon, the captain's red token, the numbers, the stamps. */
 export function PirateCard({ table }: { table: WwTable }) {
+  const beats = useBeats();
   const face = table.combat?.face ?? table.card;
   if (!face || face.kind !== 'pirate') return null;
   const c = table.combat ?? { card: `♦${face.rank}`, rank: face.rank, stage: '', rerollUsed: false, volleyUsed: false, redlineUsed: false, survivorsUsed: false, pirateDebuff: 0, playerBuff: 0, face };
@@ -62,7 +64,7 @@ export function PirateCard({ table }: { table: WwTable }) {
       <div className={`ww-pirate-pic${out ? ' out' : ''}`}>
         <Icon name={artFor(face)} size={120} />
         {captain && <span className="ww-pirate-face"><Hologram src={captain} kind="red" size={64} style={{ border: '3px solid #f07070', borderRadius: '50%' }} /></span>}
-        {out && <span className={`ww-stamp ${c.stage === 'captured' ? 'gold' : 'green'}`} style={{ position: 'absolute', left: 16, top: 14 }}>{c.stage.toUpperCase()}</span>}
+        {out && <span className={`ww-stamp ${c.stage === 'captured' ? 'gold' : 'green'}${beats.stamped.has(`pirate:${c.stage}`) ? ' thump' : ''}`} style={{ position: 'absolute', left: 16, top: 14 }}>{c.stage.toUpperCase()}</span>}
       </div>
       <div className="ww-pirate-body">
         <div className="ww-col"><span className="ww-h2" style={{ fontSize: 24 }}>{face.title}</span><span className="ww-dim" style={{ fontSize: 13 }}>{face.line}</span></div>
@@ -84,6 +86,7 @@ const EXCHANGE: Array<{ id: string; type: string; name: string; icon: IconName }
 ];
 
 export function PiratePart(props: PartProps) {
+  const beats = useBeats();
   const { table, input, pressable, onMove } = props;
   const p = table.pending;
   const c = table.combat;
@@ -186,7 +189,7 @@ export function PiratePart(props: PartProps) {
     <div className="ww-main">
       <div className="ww-main-card">
         <div className="ww-card-and">
-          <div className="ww-card-side"><PirateCard table={table} /></div>
+          <div className="ww-card-side">{face && <CardFlight key={face.id} id={face.id} turn={beats.drawn}><PirateCard table={table} /></CardFlight>}</div>
           <div className="ww-col" style={{ gap: 14, minWidth: 0, flex: 1 }}>
             <div className="ww-col" style={{ gap: 4 }}>
               <Lbl style={{ color: '#ff9da1' }}>{kicker}</Lbl>
