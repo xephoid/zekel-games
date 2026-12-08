@@ -326,8 +326,8 @@ function PhoneLayout({ ctx, marks, panel, interrupt }: {
         <HexMap v={ctx.v} marks={marks} seatSpecies={species} refs={ctx.ref} phone overlay={<ActionStack ctx={ctx} />} />
       </div>
       <PeekRow ctx={ctx} open={seatsOpen} onOpen={() => setSeatsOpen(true)} />
-      {(panel || watching) && (
-        <section className={`ngg-phone-sheet${folded ? ' folded' : ''}`} aria-label="The decision">
+      {(panel || watching || ctx.menu) && (
+        <section className={`ngg-phone-sheet${folded && panel ? ' folded' : ''}`} aria-label="The decision">
           {panel && (
             <button type="button" data-view-only className="ngg-phone-handle" aria-expanded={!folded}
               aria-label={folded ? 'Show the whole decision' : 'Fold the decision down to see more of the map'} onClick={() => setFolded(!folded)}>
@@ -337,6 +337,9 @@ function PhoneLayout({ ctx, marks, panel, interrupt }: {
           <div className="ngg-phone-sheet-body">
             <WaitingLine ctx={ctx} />
             {panel}
+            {/* The numbered list, as in the desktop's column: every legal move,
+                the fallback for anything a screen does not draw. */}
+            {ctx.menu && <div className="ngg-menu">{ctx.menu}</div>}
           </div>
         </section>
       )}
