@@ -135,7 +135,7 @@ HOW TO RUN THIS GAME (read before continuing — overrides default behavior):
 // Player-facing rules only — the public rules page renders this verbatim. The
 // agent's DM briefing lives in sessionStartGuidance (getSessionStartGuidance).
 const rulesText = `\
-Warble Way Galaxy — Season 1 rules reference (canonical: WARBLE-RULES.md, frozen 2026-07-07)
+Warble Way Galaxy — Season 1 rules reference
 
 CHECKS: roll 3d6 + your ability score; meet or beat the minimum. Extra dice (ACT skill, consumables) are added to the sum.
 
@@ -151,9 +151,7 @@ RUINS: multi-level (always start at the R1 map); per level choose party, entranc
 
 LEVELING: at 6/12/24/48 XP (doubling beyond), +1 to an ability you already have >=1 in, then subtract the threshold.
 
-LOSSES: character death (a second failed 3d6-under-9 death check while WOUNDED — A4), ship destroyed (below Hobbled), debt beyond 300c, marooned. WINS (Season 1, amendment A11 — five endings): CONQUEST — after Habitat #3, complete the full depth-3 ruin; FORTUNE — 6,000c banked while at a habitat; LEGEND — reach character level 5; PLUNDER — open 6 ruin caches (empty or full) across the run; BOUNTY — defeat 8 foes FACE TO FACE (boarding captures + ruin attackers slain; disables, intimidations and conversions do not count).
-
-reference_data carries every table: travel tables (by playing-card), habitat pages, ruins stats, level table.`;
+LOSSES: character death (a second failed 3d6-under-9 death check while WOUNDED), ship destroyed (below Hobbled), debt beyond 300c, marooned. WINS (Season 1 — five endings): CONQUEST — after Habitat #3, complete the full depth-3 ruin; FORTUNE — 6,000c banked while at a habitat; LEGEND — reach character level 5; PLUNDER — open 6 ruin caches (empty or full) across the run; BOUNTY — defeat 8 foes FACE TO FACE (boarding captures + ruin attackers slain; disables, intimidations and conversions do not count).`;
 
 /** A person reading the table off a screen: a digital seat that is not the bot. */
 function onScreen(state: WarbleWayGalaxyState): boolean {
