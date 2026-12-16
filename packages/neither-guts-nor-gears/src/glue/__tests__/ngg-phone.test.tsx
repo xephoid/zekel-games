@@ -84,13 +84,19 @@ describe('NGnG on a phone', () => {
     }
   });
 
-  it("keeps the table's move list in the decision sheet, where it can be opened and used", () => {
+  it("keeps the table's move list with the decision, where it can be opened and used", () => {
+    let interrupts = 0;
     for (const { f } of FIXTURES) {
       const pick = vi.fn();
       const menu = <details><summary>Moves</summary><button onClick={pick}>Any legal move</button></details>;
       const r = render(<NggScreen input={inputFor(f.view, f.viewer, f.legalMoves)} yourTurn busy={false} interactive onMove={vi.fn()} onForm={vi.fn()} nameFor={(p) => p} menu={menu} phone />);
-      const sheet = r.container.querySelector<HTMLElement>('.ngg-phone-sheet')!;
+      // An out-of-turn decision covers the whole screen, the sheet included:
+      // the list must be inside it then, and nowhere underneath.
+      const interrupt = r.container.querySelector<HTMLElement>('.ngg-interrupt');
+      if (interrupt) interrupts++;
+      const sheet = interrupt ?? r.container.querySelector<HTMLElement>('.ngg-phone-sheet')!;
       expect(sheet).not.toBeNull();
+      expect(r.container.querySelectorAll('.ngg-menu')).toHaveLength(1);
       fireEvent.click(within(sheet).getByText('Moves'));
       fireEvent.click(within(sheet).getByText('Any legal move'));
       expect(pick).toHaveBeenCalledTimes(1);
@@ -104,6 +110,7 @@ describe('NGnG on a phone', () => {
       }
       cleanup();
     }
+    expect(interrupts).toBeGreaterThan(0);
   });
 
   it('the desktop table is unchanged: no phone parts without the phone flag', () => {
