@@ -129,6 +129,22 @@
 .ao-panel .words { flex: 1; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .ao-panel .actions { display: flex; gap: 8px; align-items: center; }
 .ao-explore { width: 390px; }
+/* While a tile is being placed the map stands clear of the Exploring panel, so
+   no slot is ever under it: beside the panel when the map is wide, above it
+   when it is not, and clear of the zoom buttons on the left. The room is the panel's full size (with its buttons) and
+   16px each side, the same before and after a slot is picked, so the map does
+   not jump under the pointer. */
+.ao-screen:not(.phone) .ao-map { container-type: inline-size; }
+.ao-map.placing > .ao-map-board { margin-left: 72px; margin-right: 422px; }
+@container (max-width: 820px) {
+  .ao-map.placing > .ao-map-board { margin-left: 0; margin-right: 0; margin-bottom: 226px; }
+}
+/* Narrower still, the panel's words wrap and it stands taller, and the icon
+   key would cover slots; each icon still names itself on hover. */
+@container (max-width: 490px) {
+  .ao-map.placing > .ao-map-board { margin-bottom: 273px; }
+  .ao-map.placing > .ao-legend { display: none; }
+}
 /* How a test went: nothing to press, so it never stands between a tap and the map. */
 .ao-panels > .ao-panel.result { pointer-events: none; }
 .ao-card-slot {
