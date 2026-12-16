@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerConfig } from '@zekel/game-kit';
 import { applyMove, createInitialState } from '../engine.js';
+import { getView } from '../views.js';
 import { warbleWayGalaxy } from '../index.js';
 import type { AbilityScores, WarbleMove, WarbleWayGalaxyState } from '../types.js';
 
@@ -457,6 +458,17 @@ describe('♦ space combat (WR §12)', () => {
     expect(s.ship).toMatchObject({ capacity: 3, speed: 2, handling: 0, damage: 'hobbled', parts: [] });
     expect(s.items.find((i) => i.id === 'test-part')).toBeUndefined();
     expect(s.phase).toBe('traveling');
+    // The view numbers the ships, so a watcher can tell the swap from damage.
+    expect(getView(s)).toMatchObject({ ship: { hull: 2 } });
+  });
+
+  it('the ship keeps its number through everything but a capture', () => {
+    let s = inCombat({ PIL: 3, SWA: 2, MEC: 1 });
+    expect(getView(s)).toMatchObject({ ship: { hull: 1 } });
+    s.encounter!.stage = 'captured';
+    s.pending = { kind: 'boarding_decision', stage: 'take_or_abandon' };
+    s = apply(s, { type: 'abandon_ship' });
+    expect(getView(s)).toMatchObject({ ship: { hull: 1 } });
   });
 
   it('a lost boarding forces the death check; surviving returns to the disabled ship (ruling #9)', () => {

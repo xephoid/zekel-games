@@ -24,15 +24,25 @@ export interface Beats {
   arrived: ReadonlySet<string>;
 }
 
-const STILL: Beats = { cracked: [], stamped: new Set(), swapped: false, drawn: false, arrived: new Set() };
+export const STILL: Beats = { cracked: [], stamped: new Set(), swapped: false, drawn: false, arrived: new Set() };
 
 export const legKey = (l: Leg): string => `${l.kind}:${l.missionId ?? l.purpose}`;
 
 const owned = (t: WwTable): string[] => [...t.crew.map((c) => `crew:${c.name}`), ...t.journey.map((l) => `leg:${legKey(l)}`), ...t.items.map((i) => `item:${i.id}`)];
 
+/** Whether the captain changed ships. The engine numbers the ships of a run;
+ *  a watcher is told no move, and two ships can carry one name. Without the
+ *  number (an engine from before it), the move or a new name has to do. */
+function shipSwapped(before: WwTable, now: WwTable, moveType: unknown): boolean {
+  const a = before.ship; const b = now.ship;
+  if (!a || !b) return false;
+  if (a.hull !== undefined && b.hull !== undefined) return a.hull !== b.hull;
+  return moveType === 'take_ship' || a.name !== b.name;
+}
+
 export function beatsBetween(before: WwTable | null, now: WwTable, moveType?: unknown): Beats {
   if (!before) return STILL;
-  const swapped = !!before.ship && !!now.ship && (moveType === 'take_ship' || before.ship.name !== now.ship.name);
+  const swapped = shipSwapped(before, now, moveType);
   const cracked: number[] = [];
   if (!swapped && before.ship && now.ship) {
     for (let i = platesLit(now.ship.damage) + 1; i <= platesLit(before.ship.damage); i++) cracked.push(i);

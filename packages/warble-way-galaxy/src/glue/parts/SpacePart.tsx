@@ -34,25 +34,27 @@ export interface PartProps {
   sideOut?: boolean;
 }
 
-/** The deck and the discard as piles, with the last discard face up and small. */
-export function Piles({ table, input }: { table: WwTable; input: GlueInput }) {
+/** The deck and the discard as piles, with the last discard face up and
+ *  small. On a phone they are one low row over the card, so a drawn card
+ *  still has a deck to come from and a discard to go to. */
+export function Piles({ table, input, phone }: { table: WwTable; input: GlueInput; phone?: boolean }) {
   // The live card is still the top of the discard in the engine's eyes;
   // while it is drawn large, the pile shows the card under it.
   const d = table.deck.discard;
   const top = table.cardIsLive ? d[d.length - 2] : d[d.length - 1];
   const topFace = top ? travelCard(top, input.reference) : null;
   return (
-    <div className="ww-piles">
+    <div className={`ww-piles${phone ? ' low' : ''}`}>
       <div className="ww-pile">
         <div className="ww-pile-stack" data-flip-id="ww:deck" aria-label={`Travel deck, ${table.deck.draw} cards`}>
           <span /><span />
-          <span className={`ww-pile-top${table.deck.draw === 0 ? ' empty' : ''}`}><Icon name="swirl" size={48} /></span>
+          <span className={`ww-pile-top${table.deck.draw === 0 ? ' empty' : ''}`}><Icon name="swirl" size={phone ? 20 : 48} /></span>
         </div>
         <span>Travel deck · <Num>{table.deck.draw}</Num></span>
       </div>
       <div className="ww-pile">
         <div className={`ww-pile-small${topFace ? '' : ' none'}`} aria-label={`Discard, ${table.deck.discardCount} cards${top ? `, ${top} on top` : ''}`}>
-          {topFace ? <CardFlight id={topFace.id} size={0.52}><TravelCard face={topFace} /></CardFlight> : null}
+          {topFace ? <CardFlight id={topFace.id} size={phone ? 0.2 : 0.52}><TravelCard face={topFace} /></CardFlight> : null}
         </div>
         <span>Discard · <Num>{table.deck.discardCount}</Num></span>
       </div>
@@ -121,7 +123,7 @@ export function SpacePart(props: PartProps) {
   return (
     <div className="ww-main">
       <div className="ww-space-top">
-        {!phone && <Piles table={table} input={input} />}
+        <Piles table={table} input={input} phone={phone} />
         {face ? (
           <div className="ww-live" style={{ '--ww-kind-glow': kind ? `color-mix(in srgb, ${kind.colour} 25%, transparent)` : undefined } as React.CSSProperties}>
             <CardFlight key={face.id} id={face.id} turn={beats.drawn} size={1.14}><TravelCard face={face} /></CardFlight>
