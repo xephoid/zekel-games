@@ -139,7 +139,7 @@ interface PanelProps {
 function Option({ o, onPick, disabled, table, phone }: { o: PlayOption; onPick(): void; disabled: boolean; table: SlTable; phone?: boolean }) {
   if (phone) {
     // The phone's grid: the number, the piece and where it lands in a word,
-    // the engine's sentence clamped to two lines; the whole of it is the name.
+    // then the engine's whole sentence: it is what tells two choices apart.
     return (
       <button type="button" className="sl-option" onClick={onPick} disabled={disabled} aria-label={`Option ${o.n}: ${o.title}. ${o.sentence}`}>
         <span className="sl-option-n">{o.n}</span>
