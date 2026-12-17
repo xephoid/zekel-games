@@ -2760,6 +2760,7 @@ export function applyTakeShip(state: WarbleWayGalaxyState): string {
     armor: 0,
     damage: 'hobbled', // captured ships arrive Hobbled (ruling #8)
     parts: [],
+    hull: (oldShip.hull ?? 1) + 1,
   };
   state.pending = null;
   endEncounter(state);

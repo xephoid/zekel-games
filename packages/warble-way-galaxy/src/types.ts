@@ -156,6 +156,10 @@ export interface ShipState {
   damage: ShipDamage; // start 'used'; below hobbled = destroyed, game over
   /** Installed ship-part item ids (abandoned with the ship on capture — ruling #8). */
   parts: string[];
+  /** Which ship of the run this is: absent (the first) or one more for each
+   *  captured ship taken. A name cannot tell them apart: the captain may name
+   *  the first ship anything, and two pirates can share a rank. */
+  hull?: number;
 }
 
 export interface CharacterState {

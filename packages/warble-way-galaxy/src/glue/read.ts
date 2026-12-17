@@ -27,7 +27,7 @@ export interface Being {
 export interface Captain extends Being {
   level: number; xp: number; xpToNext: number; credits: number; wounded: boolean; dread: number;
 }
-export interface Ship { name: string; capacity: number; speed: number; handling: number; armor: number; damage: string; parts: string[]; /** hits until the ship is destroyed, that one included; absent when the engine does not say */ hitsToLost?: number }
+export interface Ship { name: string; capacity: number; speed: number; handling: number; armor: number; damage: string; parts: string[]; /** hits until the ship is destroyed, that one included; absent when the engine does not say */ hitsToLost?: number; /** which ship of the run this is; absent when the engine does not say */ hull?: number }
 export interface Item { id: string; name: string; /** the shop's name for it, else the printed label */ title: string; type: string; consumed: boolean; /** what it does, in the engine's line */ effect: string; /** the label of the being wearing it */ wornBy: string | null; /** a ship part, fitted */ fitted: boolean }
 export interface Leg { position: string; purpose: string; kind: string; missionId?: string; cardsRemaining: number; current: boolean }
 export interface HabitatRow { index: number; name: string; title: string; meta: string; status: string; id?: string }
@@ -234,7 +234,7 @@ export function readTable(view: unknown, reference: GameReferenceResponse | null
     unnamedCap: typeof view['unnamed_crew_cap'] === 'number' ? view['unnamed_crew_cap'] : null,
     rollFacts: readRollFacts(view['roll_facts']),
     lastRoll: readLastRoll(view['last_roll']),
-    ship: sh ? { name: asStr(sh['name']), capacity: asNum(sh['capacity']), speed: asNum(sh['speed']), handling: asNum(sh['handling']), armor: asNum(sh['armor']), damage: asStr(sh['damage']), parts: asArr(sh['parts']).map((p) => asStr(p)), ...(typeof sh['hits_to_lost'] === 'number' ? { hitsToLost: sh['hits_to_lost'] } : {}) } : null,
+    ship: sh ? { name: asStr(sh['name']), capacity: asNum(sh['capacity']), speed: asNum(sh['speed']), handling: asNum(sh['handling']), armor: asNum(sh['armor']), damage: asStr(sh['damage']), parts: asArr(sh['parts']).map((p) => asStr(p)), ...(typeof sh['hits_to_lost'] === 'number' ? { hitsToLost: sh['hits_to_lost'] } : {}), ...(typeof sh['hull'] === 'number' ? { hull: sh['hull'] } : {}) } : null,
     items: asArr(view['items']).filter(isObj).map((i) => ({ id: asStr(i['id']), name: asStr(i['name']), title: asStr(i['title'], asStr(i['name'])), type: asStr(i['type']), consumed: i['consumed'] === true, effect: asStr(i['effect']), wornBy: typeof i['worn_by'] === 'string' ? i['worn_by'] : null, fitted: i['fitted'] === true })),
     endings: isObj(view['season_endings']) ? Object.fromEntries(Object.entries(view['season_endings']).map(([k, x]) => [k, asStr(x)])) : {},
     habitat: isObj(view['habitat']) ? readHabitat(view['habitat'], reference) : null,
