@@ -539,16 +539,16 @@ button.sl-piece { cursor: pointer; }
   flex: none; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--sl-quiet);
   font: 12.5px var(--font-body); cursor: pointer; white-space: nowrap;
 }
+/* every word of a choice shows: the buttons grow, and the panel scrolls */
 .sl-screen.phone .sl-options.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.sl-screen.phone .sl-options.grid .sl-option { min-width: 0; min-height: 46px; padding: 6px 8px; gap: 7px; align-items: center; border-radius: 12px; }
+.sl-screen.phone .sl-options.grid .sl-option { min-width: 0; min-height: 46px; padding: 6px 8px; gap: 7px; align-items: flex-start; border-radius: 12px; }
 .sl-screen.phone .sl-options.grid .sl-option-n { width: 19px; height: 19px; font-size: 10.5px; }
 .sl-screen.phone .sl-options.grid .sl-option-words { min-width: 0; gap: 1px; }
-.sl-screen.phone .sl-options.grid .sl-option-words > b { font-size: 12.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-screen.phone .sl-options.grid .sl-option-words > b { font-size: 12.5px; line-height: 1.2; overflow-wrap: break-word; }
 .sl-option-where { font-weight: 500; color: var(--sl-ink-2); }
 .sl-option-arrow { font-weight: 400; color: var(--sl-quiet); }
 .sl-screen.phone .sl-options.grid .sl-option-sentence {
-  font-size: 11px; line-height: 1.25; color: var(--sl-ink-2);
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  font-size: 11px; line-height: 1.25; color: var(--sl-ink-2); overflow-wrap: break-word;
 }
 .sl-screen.phone :is(.sl-main-btn, .sl-quiet-choice) { border-radius: 12px; }
 .sl-screen.phone .sl-main-btn { font: 800 15px var(--sl-display); }
@@ -566,12 +566,14 @@ button.sl-piece { cursor: pointer; }
   flex: none; padding: 8px 12px 14px; border: 0; border-top: 2.5px solid var(--sl-choc); border-radius: 0; box-shadow: none;
   position: relative; z-index: 2;
 }
-.sl-screen.phone .sl-hand-head { flex-wrap: nowrap; gap: 8px; margin-bottom: 6px; min-width: 0; }
+.sl-screen.phone .sl-hand-head { gap: 2px 8px; margin-bottom: 6px; min-width: 0; }
 .sl-screen.phone .sl-hand-head .sl-h { font-size: 14px; flex: none; }
-.sl-screen.phone .sl-hand-head .sl-hint { flex: 1; min-width: 0; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the hint has the line under the title to itself, so it is never cut */
+.sl-screen.phone .sl-hand-head .sl-hint { order: 1; flex: 1 0 100%; min-width: 0; font-size: 11.5px; }
+.sl-screen.phone .sl-hand-head .sl-hint:empty { display: none; }
 .sl-screen.phone .sl-hand-fill { display: none; }
 .sl-screen.phone .sl-token-chip { font-size: 0; gap: 0; flex: none; }
-.sl-screen.phone .sl-counts { font-size: 11px; flex: none; }
+.sl-screen.phone .sl-counts { font-size: 11px; flex: none; margin-left: auto; }
 .sl-screen.phone .sl-cards {
   display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 35px) / 6); grid-template-columns: none;
   gap: 7px; padding-top: 6px; overflow-x: auto; overflow-y: visible; overscroll-behavior-x: contain;
