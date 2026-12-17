@@ -5,13 +5,13 @@
 // the caption, the log and the numbered menu stay the table's. Every move
 // the screen sends is one the engine listed.
 
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { GameScreenProps } from '@zekel/glue-kit';
 import { useReducedMotion } from '@zekel/primitives';
 import { asStr } from '@zekel/glue-kit';
 import { readTable, type WwTable } from './read.js';
-import { BeatsProvider, beatsBetween } from './motion.js';
+import { BeatsProvider, STILL, beatsBetween, legKey } from './motion.js';
 import { Credits, CrewPanel, DamagePlates, GalaxyStrip, JourneyPanel, Lbl, Num, Sheet, ShipPanel, legWords, missionTitles } from './ui.js';
 import { Icon } from './icons.js';
 import { SpacePart, type PartProps } from './parts/SpacePart.js';
@@ -50,6 +50,12 @@ export function WwScreen(props: GameScreenProps) {
   const beats = useMemo(() => (table ? beatsBetween(before, table, moveType) : null), [before, table, moveType]);
   const reduced = useReducedMotion();
   const [tab, setTab] = useState<'now' | 'sheet' | 'ship' | 'journey'>('now');
+  // A phone section opened after the view arrived shows how things stand: what
+  // moved with that view has been shown once, and is not played again.
+  const [openedAt, setOpenedAt] = useState<number | null>(null);
+  const seen = openedAt === input.seq;
+  // (Forgotten once another event is up, so replaying this one plays it.)
+  useEffect(() => { setOpenedAt((at) => (at === input.seq ? at : null)); }, [input.seq]);
   // A new moment starts at the top of the board, where its heading is. (A
   // layout effect, so a roll panel that then brings itself into view still can.)
   const root = useRef<HTMLDivElement | null>(null);
@@ -57,7 +63,7 @@ export function WwScreen(props: GameScreenProps) {
   useLayoutEffect(() => { root.current?.closest('.table-board')?.scrollTo?.({ top: 0 }); }, [where]);
   if (!table || !beats) return null;
   const pressable = interactive && yourTurn && !busy;
-  const part: PartProps = { table, before: input.previous ? before?.ruin ?? null : undefined, reduced, input, pressable, onMove, onForm, onDraw: interactive ? onDraw : undefined, phone, sideOut: !!sideSlot };
+  const part: PartProps = { table, before: input.previous && !seen ? before?.ruin ?? null : undefined, reduced, input, pressable, onMove, onForm, onDraw: interactive ? onDraw : undefined, phone, sideOut: !!sideSlot };
   const mode = modeOf(table);
   const p = table.pending;
   const overlay = p?.kind === 'level_up' ? <LevelUp {...part} /> : p?.kind === 'release_crew' ? <ReleaseCrew {...part} /> : p?.kind === 'res_discard' ? <DeparturePeek {...part} /> : null;
@@ -76,15 +82,15 @@ export function WwScreen(props: GameScreenProps) {
   if (phone) {
     const leg = table.journey.find((l) => l.current);
     return (
-      <BeatsProvider value={beats}>
+      <BeatsProvider value={seen ? STILL : beats}>
       <div className="ww-screen ww-phone" ref={root}>
         <div className="ww-phone-strip">
           <div className="ww-row between">
             <Credits me={table.me} />
-            {leg && <span className="ww-phone-leg"><span style={{ color: '#FFD700' }}><Icon name="idcard" size={14} /></span>{legWords(leg, missionTitles(input.reference))} <Num>{leg.cardsRemaining}</Num></span>}
-            {!leg && table.habitat && <span className="ww-phone-leg">#{table.habitat.number} {table.habitat.name}</span>}
+            {leg && <span key={legKey(leg)} className="ww-phone-leg" data-flip-id={`ww:now-leg:${legKey(leg)}`} data-flip-from={[`ww:mission:${leg.missionId}`, ...(table.card ? [`ww:card:${table.card.id}`] : [])].join('|')} data-flip-ghost={beats.arrived.has(`leg:${legKey(leg)}`) ? '' : undefined}><span style={{ color: '#FFD700' }}><Icon name="idcard" size={14} /></span>{legWords(leg, missionTitles(input.reference))} <Num>{leg.cardsRemaining}</Num></span>}
+            {!leg && table.habitat && <span key={`h${table.habitat.number}`} className="ww-phone-leg" data-flip-id={`ww:now-habitat:${table.habitat.number}`}>#{table.habitat.number} {table.habitat.name}</span>}
           </div>
-          {table.ship && <div className="ww-row" style={{ gap: 10 }}><span className="ww-dim"><Icon name="ship" size={18} /></span><div style={{ flex: 1 }}><DamagePlates ship={table.ship} height={18} /></div><Lbl style={{ fontSize: 11, color: '#f2b544' }}>{table.ship.damage.toUpperCase()}</Lbl></div>}
+          {table.ship && <div className={`ww-row ww-phone-ship${beats.swapped && !seen ? ' swapped' : ''}`} style={{ gap: 10 }}><span className="ww-dim"><Icon name="ship" size={18} /></span><div style={{ flex: 1 }}><DamagePlates ship={table.ship} height={18} /></div><Lbl style={{ fontSize: 11, color: '#f2b544' }}>{table.ship.damage.toUpperCase()}</Lbl></div>}
         </div>
         {tab === 'now' && last}
         {tab === 'now' && <PhoneNow mode={mode} part={part} table={table} />}
@@ -94,7 +100,7 @@ export function WwScreen(props: GameScreenProps) {
         {tab === 'now' && yourTurn && <div className="ww-menu"><MoveList input={input} pressable={pressable} onMove={onMove} /></div>}
         <nav className="ww-phone-tabs" aria-label="Sections">
           {([['now', 'meteor', 'Now'], ['sheet', 'skills', 'Sheet'], ['ship', 'ship', 'Ship'], ['journey', 'rocket', 'Journey']] as const).map(([k, icon, word]) => (
-            <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)} aria-pressed={tab === k}><Icon name={icon} size={20} />{word}</button>
+            <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setOpenedAt(input.seq); }} aria-pressed={tab === k}><Icon name={icon} size={20} />{word}</button>
           ))}
         </nav>
         {overlay}

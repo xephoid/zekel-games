@@ -169,7 +169,9 @@ export function getView(state: WarbleWayGalaxyState): unknown {
     },
     // hits_to_lost: how many more hits the ship takes before it is destroyed,
     // the destroying one included (the bulkheads' one save counted in).
-    ship: state.ship ? { ...state.ship, hits_to_lost: hitsToLost(state) } : null,
+    // hull: which ship of the run this is (1 the first), so a table can tell a
+    // captured ship taken from damage to the same one.
+    ship: state.ship ? { ...state.ship, hull: state.ship.hull ?? 1, hits_to_lost: hitsToLost(state) } : null,
     // `id` joins this ledger to character/crew `equipped` and `ship.parts`
     // (both are id lists) — without it duplicate-named items are indistinguishable.
     items: state.items.map((i) => ({

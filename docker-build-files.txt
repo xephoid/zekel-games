@@ -264,6 +264,7 @@ packages/warble-way-galaxy/src/glue/gallery.ts
 packages/warble-way-galaxy/src/glue/holo.tsx
 packages/warble-way-galaxy/src/glue/icons.tsx
 packages/warble-way-galaxy/src/glue/index.ts
+packages/warble-way-galaxy/src/glue/motion.tsx
 packages/warble-way-galaxy/src/glue/parts/Choice.tsx
 packages/warble-way-galaxy/src/glue/parts/EncounterPart.tsx
 packages/warble-way-galaxy/src/glue/parts/Facts.tsx
