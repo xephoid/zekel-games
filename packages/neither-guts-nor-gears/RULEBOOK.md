@@ -37,6 +37,9 @@ Neither Guts nor Gears goes first; the other games follow it.
   data. It checks that the win numbers, map and counts follow the player
   picker, that treaty and unit text is the engine's, and that every name the
   page draws has an icon.
+- `src/glue/__tests__/class-names.test.tsx` checks that this page and the table
+  screen share no class name. The site loads both stylesheets on every page, so
+  a shared name lets one change the other's look.
 
 ## Still to do
 

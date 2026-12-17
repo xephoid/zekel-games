@@ -35,7 +35,7 @@ export function Token({ faction, icon, name, dashed = false, size = 24 }: { fact
   const ink = inkOf(faction);
   const base = icon === 'Base';
   return (
-    <span className={`ngr-token${base ? ' base' : ''}${dashed ? ' dashed' : ''}`} title={name}
+    <span className={`ngr-map-token${base ? ' base' : ''}${dashed ? ' ngr-unplaced' : ''}`} title={name}
       style={{ width: size, height: size, background: ink.fill, color: ink.on }}>
       <Icon name={icon} size={Math.round(size * 0.6)} stroke={2.2} />
     </span>
