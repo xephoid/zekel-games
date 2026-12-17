@@ -40,4 +40,26 @@ describe('Cybernoir 2127 sectioned rules', () => {
     expect(text).toContain(`${LOCATIONS.length} locations`);
     expect(text).not.toContain('18 locations');
   });
+
+  // Players read this text on zekel.games (T63): it must not speak to the AI
+  // assistant. snake_case catches every tool, move and field name at once.
+  it('the players\' text carries no tool or field names and no notes for the assistant', () => {
+    const texts = [cybernoir2127.getRulesText!(), ...CYBERNOIR_RULE_SECTIONS.map((s) => s.title)];
+    for (const text of texts) {
+      expect(text).not.toMatch(/\b[a-z]+_[a-z_]+\b/);
+      expect(text).not.toMatch(/\bget_|apply_move|next_step/);
+      expect(text).not.toMatch(/\bserver\b|reference data|sole authority|general knowledge|designer/i);
+      expect(text).not.toMatch(/\bv\d+\.\d/);
+    }
+  });
+
+  it('the assistant still gets what left the players\' text', () => {
+    for (const table of ['physical', 'digital'] as const) {
+      const g = cybernoir2127.getSessionStartGuidance!(table);
+      expect(g).toContain('get_legal_moves is the sole authority');
+      expect(g).toContain('NEVER invent a rule from general knowledge');
+      expect(g).toContain('get_rules reference data');
+      expect(g).toContain('pending the designer');
+    }
+  });
 });
