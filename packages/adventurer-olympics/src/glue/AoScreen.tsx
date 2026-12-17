@@ -846,6 +846,10 @@ export function AoScreen(props: GameScreenProps) {
     ? <OrderPanel view={view} all={named} mine={mine} onDraw={onDraw} />
     : mine && p?.kind === 'setup_standee_colour' ? <SetupPanel input={input} onForm={onForm} /> : null;
 
+  // While you pick a slot the Exploring panel is up and every slot must be
+  // tappable, so the map gives the panel its own room (ao-screen.css).
+  const placing = mine && p?.kind === 'explore_place';
+
   if (phone) {
     // The phone layout (Phone-*.dc.html): the deck strip, the map filling the
     // middle, and at the bottom either the "You" row and the action row or the
@@ -892,7 +896,7 @@ export function AoScreen(props: GameScreenProps) {
   return (
     <div className="ao-screen">
       <DeckStrip view={view} all={named} />
-      <div className="ao-map">
+      <div className={`ao-map${placing ? ' placing' : ''}`}>
         {mapPart}
         {legend}
         {zoomButtons}
