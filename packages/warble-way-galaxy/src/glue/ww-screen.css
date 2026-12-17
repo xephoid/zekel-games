@@ -478,6 +478,11 @@
 .ww-phone .ww-card-side { width: 100%; }
 .ww-phone .ww-help-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .ww-phone .ww-options.wide { min-width: 0; width: 100%; }
+/* A thumb needs 44 px. The ruin map's squares are not counted: the whole map
+   has to fit the phone's width. */
+:where(.ww-phone button:not(.ww-cell)) { min-height: 44px; } /* gives way to any rule that asks for more */
+.ww-phone :is(.ww-visit-small > button, .ww-way-btn, .ww-carrier) { min-height: 44px; }
+.ww-phone :is(.ww-modal-close, .ww-step-btns > button) { min-width: 44px; min-height: 44px; }
 .ww-way .ww-stake { grid-template-columns: 42px minmax(0, 1fr); gap: 8px; }
 
 /* Motion (build item 7, motion.tsx): the beats that happen to a thing where it is. */

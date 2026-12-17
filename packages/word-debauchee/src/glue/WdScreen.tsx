@@ -6,7 +6,7 @@
 // fields the engine's own move names (index, to_row, to_index, check, text),
 // and only because the person pressed something. Plan: implementation-plan §20.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import type { GameScreenProps, LegalMove } from '@zekel/glue-kit';
 import { asArr, asStr, isObj } from '@zekel/glue-kit';
 import {
@@ -16,6 +16,12 @@ import {
 import './wd.css';
 
 type Send = (listed: LegalMove, extra: Record<string, unknown>, keys: string[]) => void;
+
+/** The length of the longest word in letters, for the stylesheet: on a phone
+ *  it sizes the text so that word stays on one line. M and W are the wide
+ *  ones, and count for more. */
+const longest = (text: string) =>
+  ({ '--wd-long': Math.max(1, ...text.split(/\s+/).map((w) => w.length + (w.match(/[mw]/gi)?.length ?? 0) * .6)) }) as CSSProperties;
 
 const reduced = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -182,13 +188,22 @@ function Seats({ table, me }: { table: WdTable; me: string | null }) {
   );
 }
 
+/** The same for a clue, which a person may have typed: capitals after a word's
+ *  first letter are wider than small letters, and letters of a script drawn
+ *  in full squares are wider still. */
+const longestInClue = (text: string) => {
+  const width = (w: string) => [...w].reduce((sum, ch, i) => sum
+    + (ch.codePointAt(0)! >= 0x1100 ? 1.7 : 1 + (/[mw]/i.test(ch) ? .6 : 0) + (i > 0 && /\p{Lu}/u.test(ch) ? .25 : 0)), 0);
+  return { '--wd-long': Math.max(1, ...text.split(/\s+/).map(width)) } as CSSProperties;
+};
+
 function Clues({ table }: { table: WdTable }) {
   const clues = table.round?.clues ?? [];
   if (!clues.length) return null;
   return (
     <section aria-label="Clues" className="wd-clues">
       {clues.map((c, i) => (
-        <div key={`${c.card}:${i}`} className={`wd-clue${c.bribed ? ' bribed' : ''}`} title={c.asks}>
+        <div key={`${c.card}:${i}`} className={`wd-clue${c.bribed ? ' bribed' : ''}`} title={c.asks} style={c.answer === null ? undefined : longestInClue(String(c.answer))}>
           <div className="wd-lab">{c.name}{c.bribed ? ' · bribed' : ''}</div>
           {c.answer === null
             ? <div className="wd-clue-val waiting">waiting for an answer</div>
@@ -415,7 +430,7 @@ function GuesserSide({ seq, table, moves, me, send, onMove, pressable }: { seq: 
       <Clues table={table} />
       <Letters table={table} me={me} />
       {mine ? (
-        <section aria-label="Build area" className="wd-build">
+        <section aria-label="Build area" className={`wd-build${held ? ' holding' : ''}`}>
           {layout.filter((row) => row.cells.length > 0).map((row) => {
             const ri = row.ri;
             const kids: ReactNode[] = [];
@@ -536,7 +551,7 @@ function ChooseWord({ table, moves, onMove }: { table: WdTable; moves: LegalMove
       <div className="wd-words">
         {dealt.map((w) => {
           const m = find(moves, (x) => typeOf(x) === 'choose_word' && x.move['word'] === w);
-          return <button key={`${r.redraws}:${w}`} type="button" className="wd-wordcard" disabled={!m} onClick={() => m && onMove(m)}>{w}</button>;
+          return <button key={`${r.redraws}:${w}`} type="button" className="wd-wordcard" style={longest(w)} disabled={!m} onClick={() => m && onMove(m)}><span>{w}</span></button>;
         })}
       </div>
       <div style={{ marginTop: 12 }}>

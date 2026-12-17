@@ -83,6 +83,42 @@ describe('Word Debauchee screen', () => {
     expect(allowedForm(f, onForm.mock.calls[0]!)).toBe(true);
   });
 
+  // On a phone the stylesheet widens what a thumb can hit around a gap only
+  // while a tile is in hand: with none, the tiles beside it are pressed too.
+  it('marks the build area while a tile is in hand, and not before or after', () => {
+    draw(fx('build-rows'));
+    const area = () => screen.getByRole('region', { name: 'Build area' }).classList.contains('holding');
+    expect(area()).toBe(false);
+    fireEvent.click(key('S'));
+    expect(area()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(area()).toBe(false);
+    fireEvent.click(within(row(0)).getAllByRole('button', { name: /tap to move it/ })[0]!);
+    expect(area()).toBe(true);
+  });
+
+  it('tells the stylesheet how long the longest word of a clue and of a word card is', () => {
+    const f = structuredClone(fx('build-rows'));
+    f.view.round.clues[0].answer = 'Size & Amount';
+    f.view.round.clues[1].answer = 'Qualities';
+    const { container, unmount } = draw(f);
+    const longs = (c: Element, sel: string) => [...c.querySelectorAll<HTMLElement>(sel)].map((el) => Number(el.style.getPropertyValue('--wd-long')));
+    // Amount: six letters, and its m counts for more; Qualities: nine.
+    expect(longs(container, '.wd-clue').slice(0, 2)).toEqual([6.6, 9]);
+    unmount();
+    const cards = draw(fx('choose-word')).container;
+    expect(longs(cards, '.wd-wordcard').every((n) => n >= 3)).toBe(true);
+  });
+
+  it('counts a clue typed in capitals as wider than the same word in small letters', () => {
+    const f = structuredClone(fx('build-rows'));
+    f.view.round.clues[0].answer = 'internationalization';
+    f.view.round.clues[1].answer = 'INTERNATIONALIZATION';
+    const [small, capitals] = [...draw(f).container.querySelectorAll<HTMLElement>('.wd-clue')].map((el) => Number(el.style.getPropertyValue('--wd-long')));
+    expect(small).toBe(20);
+    expect(capitals).toBe(24.75);
+  });
+
   it('Place and Check! is one press with check set', () => {
     const f = fx('build-rows');
     const { onForm } = draw(f);
