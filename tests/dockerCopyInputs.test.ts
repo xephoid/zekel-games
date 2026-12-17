@@ -34,10 +34,22 @@ const HAS_SH = !WINDOWS || spawnSync('sh', ['-c', 'exit 0'], { env: ENV }).statu
 const GNU_TAR = (() => {
   try { return execFileSync('tar', ['--version'], { encoding: 'utf8', env: ENV }).includes('GNU tar'); } catch { return false; }
 })();
+// Windows lets a program make links only with Developer Mode on or as an
+// administrator, and a sandbox may refuse it too. Anywhere else it must work.
+const CAN_LINK = !WINDOWS || (() => {
+  const dir = mkdtempSync(join(tmpdir(), 'docker-copy-link-'));
+  try { symlinkSync('target', join(dir, 'link')); return true; }
+  catch (e) { if ((e as NodeJS.ErrnoException).code === 'EPERM') return false; throw e; }
+  finally { rmSync(dir, { recursive: true, force: true }); }
+})();
+
 const MISSING = [HAS_SH ? '' : 'sh', GNU_TAR ? '' : 'GNU tar'].filter(Boolean);
 if (MISSING.length > 0) {
   const where = WINDOWS ? ' Git for Windows has both; is `git` on PATH?' : '';
   console.warn(`dockerCopyInputs: ${MISSING.join(' and ')} not found, so the tests that need it are skipped.${where}`);
+}
+if (!CAN_LINK) {
+  console.warn('dockerCopyInputs: Windows refused to make a link (EPERM), so the tests that need one are skipped. Turning on Developer Mode allows it.');
 }
 
 let dirs: string[] = [];
@@ -85,7 +97,7 @@ function expectRefused(c: { ctx: string; dest: string }, message: RegExp) {
   expect(existsSync(c.dest)).toBe(false);
 }
 
-describe.skipIf(!HAS_SH)('docker-copy-inputs.sh refuses links on the way to a listed file (needs sh)', () => {
+describe.skipIf(!HAS_SH || !CAN_LINK)('docker-copy-inputs.sh refuses links on the way to a listed file (needs sh and links)', () => {
   it('a parent folder swapped for a link to another folder in the build folder', () => {
     const c = context({ 'g/src/real/board.ts': 'tracked', 'g/src/private/board.ts': 'UNTRACKED' }, ['g/src/viz/board.ts']);
     symlinkSync('private', join(c.ctx, 'g/src/viz'));
@@ -154,7 +166,7 @@ describe.skipIf(!HAS_SH || !GNU_TAR)('docker-copy-inputs.sh copies good lists (n
     expect(copied(c.dest)).toEqual(['g/src/a.ts', 'g/src/lore/x.md', 'g/src/viz/board.ts', 'package.json']);
   });
 
-  it('ignores links that no listed path goes through', () => {
+  it.skipIf(!CAN_LINK)('ignores links that no listed path goes through (needs links)', () => {
     const c = context({ 'g/src/a.ts': 'a', 'g/private/s.md': 'UNTRACKED' }, ['g/src/a.ts']);
     symlinkSync('../private', join(c.ctx, 'g/src/side'));
     symlinkSync('/etc', join(c.ctx, 'g/etc'));
