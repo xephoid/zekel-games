@@ -104,10 +104,19 @@ describe('Word Debauchee screen', () => {
     const { container, unmount } = draw(f);
     const longs = (c: Element, sel: string) => [...c.querySelectorAll<HTMLElement>(sel)].map((el) => Number(el.style.getPropertyValue('--wd-long')));
     // Amount: six letters, and its m counts for more; Qualities: nine.
-    expect(longs(container, '.wd-clue-val').slice(0, 2)).toEqual([6.6, 9]);
+    expect(longs(container, '.wd-clue').slice(0, 2)).toEqual([6.6, 9]);
     unmount();
     const cards = draw(fx('choose-word')).container;
     expect(longs(cards, '.wd-wordcard').every((n) => n >= 3)).toBe(true);
+  });
+
+  it('counts a clue typed in capitals as wider than the same word in small letters', () => {
+    const f = structuredClone(fx('build-rows'));
+    f.view.round.clues[0].answer = 'internationalization';
+    f.view.round.clues[1].answer = 'INTERNATIONALIZATION';
+    const [small, capitals] = [...draw(f).container.querySelectorAll<HTMLElement>('.wd-clue')].map((el) => Number(el.style.getPropertyValue('--wd-long')));
+    expect(small).toBe(20);
+    expect(capitals).toBe(24.75);
   });
 
   it('Place and Check! is one press with check set', () => {

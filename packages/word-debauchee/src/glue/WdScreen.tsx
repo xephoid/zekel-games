@@ -188,17 +188,26 @@ function Seats({ table, me }: { table: WdTable; me: string | null }) {
   );
 }
 
+/** The same for a clue, which a person may have typed: capitals after a word's
+ *  first letter are wider than small letters, and letters of a script drawn
+ *  in full squares are wider still. */
+const longestInClue = (text: string) => {
+  const width = (w: string) => [...w].reduce((sum, ch, i) => sum
+    + (ch.codePointAt(0)! >= 0x1100 ? 1.7 : 1 + (/[mw]/i.test(ch) ? .6 : 0) + (i > 0 && /\p{Lu}/u.test(ch) ? .25 : 0)), 0);
+  return { '--wd-long': Math.max(1, ...text.split(/\s+/).map(width)) } as CSSProperties;
+};
+
 function Clues({ table }: { table: WdTable }) {
   const clues = table.round?.clues ?? [];
   if (!clues.length) return null;
   return (
     <section aria-label="Clues" className="wd-clues">
       {clues.map((c, i) => (
-        <div key={`${c.card}:${i}`} className={`wd-clue${c.bribed ? ' bribed' : ''}`} title={c.asks}>
+        <div key={`${c.card}:${i}`} className={`wd-clue${c.bribed ? ' bribed' : ''}`} title={c.asks} style={c.answer === null ? undefined : longestInClue(String(c.answer))}>
           <div className="wd-lab">{c.name}{c.bribed ? ' · bribed' : ''}</div>
           {c.answer === null
             ? <div className="wd-clue-val waiting">waiting for an answer</div>
-            : <div className="wd-clue-val" style={longest(String(c.answer))}>{String(c.answer)}</div>}
+            : <div className="wd-clue-val">{String(c.answer)}</div>}
         </div>
       ))}
     </section>

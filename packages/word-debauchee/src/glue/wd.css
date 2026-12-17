@@ -137,6 +137,13 @@ button.wd-tile:disabled { cursor: default; color: var(--fg); }
      shrinks to the card's width (a letter counts as .62 em in a clue, .74 em in
      the capitals of a word card; every word of the deck was measured). */
   .wd-clue { container-type: inline-size; padding: 10px 8px; }
+  /* A person may type a clue with a much longer word. When the word would need
+     text under 11 px in a third of the row (18 px are the card's padding and
+     border), the card takes a whole row. A made-up word too long even for that
+     slides inside its card: it is never cut in two, and the page stays put. */
+  .wd-clues { --third: calc((100% - 12.1px) / 3); display: flex; flex-flow: row wrap; }
+  .wd-clues .wd-clue { box-sizing: border-box; flex: 0 0 max(var(--third), min(100%, (var(--wd-long, 1) * .62 * 11px + 18px - var(--third)) * 9999)); }
+  .wd-clue-val:not(.waiting) { overflow-wrap: normal; overflow-x: auto; }
   .wd-clue-val:not(.waiting) { font-size: clamp(11px, calc(100cqi / (var(--wd-long, 1) * .62)), 22px); }
   .wd-wordcard { container-type: inline-size; padding: 8px 4px; }
   .wd-wordcard > span { font-size: clamp(11px, calc(100cqi / (var(--wd-long, 1) * .74)), 22px); }
