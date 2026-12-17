@@ -320,13 +320,18 @@ function PhoneLayout({ ctx, marks, panel, interrupt }: {
   const boardPlayer = boardFor ? ctx.v.players.find((p) => p.id === boardFor) ?? null : null;
   const species = ctx.mine?.species ?? null;
   const watching = ctx.route.perspective === 'watch' && !!ctx.route.owner;
+  // The numbered list, as in the desktop's column: every legal move, the
+  // fallback for anything a screen does not draw. An out-of-turn decision
+  // covers the sheet, so while one is open the list is drawn inside it.
+  const menu = ctx.menu ? <div className="ngg-menu">{ctx.menu}</div> : null;
+  const sheetMenu = interrupt ? null : menu;
   return (
     <div className={`ngg-root phone${species ? ` seat-${species}` : ''}`} ref={root}>
       <div className="ngg-board">
         <HexMap v={ctx.v} marks={marks} seatSpecies={species} refs={ctx.ref} phone overlay={<ActionStack ctx={ctx} />} />
       </div>
       <PeekRow ctx={ctx} open={seatsOpen} onOpen={() => setSeatsOpen(true)} />
-      {(panel || watching || ctx.menu) && (
+      {(panel || watching || sheetMenu) && (
         <section className={`ngg-phone-sheet${folded && panel ? ' folded' : ''}`} aria-label="The decision">
           {panel && (
             <button type="button" data-view-only className="ngg-phone-handle" aria-expanded={!folded}
@@ -337,9 +342,7 @@ function PhoneLayout({ ctx, marks, panel, interrupt }: {
           <div className="ngg-phone-sheet-body">
             <WaitingLine ctx={ctx} />
             {panel}
-            {/* The numbered list, as in the desktop's column: every legal move,
-                the fallback for anything a screen does not draw. */}
-            {ctx.menu && <div className="ngg-menu">{ctx.menu}</div>}
+            {sheetMenu}
           </div>
         </section>
       )}
@@ -352,7 +355,7 @@ function PhoneLayout({ ctx, marks, panel, interrupt }: {
       {list === 'heroes' && <HeroesSheet ctx={ctx} onClose={() => setList(null)} />}
       {interrupt && (
         <div className="ngg-interrupt-layer" role="presentation">
-          <div className="ngg-interrupt" role="dialog" aria-label="Your decision, out of turn">{interrupt}</div>
+          <div className="ngg-interrupt" role="dialog" aria-label="Your decision, out of turn">{interrupt}{menu}</div>
         </div>
       )}
     </div>
