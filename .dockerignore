@@ -15,6 +15,7 @@
 !pnpm-workspace.yaml
 !tsconfig.base.json
 !scripts/copy-assets.mjs
+!scripts/build-games.mjs
 !examples/serve.mjs
 !packages/*/package.json
 !packages/*/tsconfig.json

@@ -9,6 +9,12 @@
 // POST-PORT.md §11 records each difference and which version this follows.
 // Session-dependent numbers (starting stamina, hand size, the loadout) are
 // never recited here — they are read from this session's get_state.
+//
+// Players read this text on zekel.games under the game's rules, so it speaks
+// to players only: no tool, move or field names and no "the server" (T63).
+// What the AI assistant needs (get_legal_moves and unavailable_moves, where to
+// read starting stamina and hand size, the move names) is in the session-start
+// guidance in index.ts. __tests__/rulesText.test.ts checks.
 
 import type { RuleSection } from '@zekel/game-kit';
 import { FOCUS_RELOADS_PER_TURN, MAX_MISSTEPS, RESOURCE_SUPPLY_COUNT, TECHNIQUE_SUPPLY_COUNT } from './cards.js';
@@ -20,9 +26,7 @@ export const FF_RULE_SECTIONS: RuleSection[] = [
     text:
       'A two-player deck-building fight. Reduce your opponent\'s stamina to 0 or less. The game is ' +
       'played in rounds: each player takes one turn, in seat order, and then both players\' queued ' +
-      'damage and defense resolve at once in the strike. get_legal_moves is the only authority on ' +
-      'what is legal right now; when a move you expect is missing, its reason is listed under ' +
-      'unavailable_moves.',
+      'damage and defense resolve at once in the strike.',
     tags: {},
   },
   {
@@ -32,8 +36,8 @@ export const FF_RULE_SECTIONS: RuleSection[] = [
       `Each player has their OWN supply: ${TECHNIQUE_SUPPLY_COUNT} copies of each technique in this ` +
       `game's loadout, plus ${RESOURCE_SUPPLY_COUNT} each of Focus, Momentum and Mastery. Buying from ` +
       'your supply never touches your opponent\'s. Each player shuffles a starting deck of 7 Focus and ' +
-      '3 Missteps and draws a hand. Starting stamina and hand size are set per session — read ' +
-      'max_stamina and starting_hand_size from get_state.',
+      '3 Missteps and draws a hand. Starting stamina and hand size are set for each game ' +
+      'when it is created.',
     tags: {},
   },
   {
@@ -42,8 +46,8 @@ export const FF_RULE_SECTIONS: RuleSection[] = [
     text:
       'Your turn has three parts in order. Technique phase: play technique cards. Channel phase: play ' +
       'resource cards for spirit and buy cards. Cleanup: when you end your turn, discard the rest of ' +
-      'your hand and draw a new hand. You may move on from the Technique phase to the Channel phase ' +
-      '(advance_phase), or end your turn straight from the Technique phase and skip channeling. You ' +
+      'your hand and draw a new hand. You may move on from the Technique phase to the Channel phase, ' +
+      'or end your turn straight from the Technique phase and skip channeling. You ' +
       'cannot go back to the Technique phase once you are channeling.',
     tags: { move_types: ['advance_phase', 'end_turn'], phases: ['technique', 'channel'] },
   },
@@ -58,7 +62,7 @@ export const FF_RULE_SECTIONS: RuleSection[] = [
       'your discard pile. Misstep cards can never be played. Example: with 1 action you play React ' +
       '(+2 Tech) — that uses your 1 action and gives you 2 more. You then play Attack (+1 Damage) and ' +
       'Block (+1 Defense), using both, so you have queued 1 damage and 1 defense for the strike. With ' +
-      'no actions left, you advance_phase to the Channel phase. (A card\'s printed cost is only what ' +
+      'no actions left, you move on to the Channel phase. (A card\'s printed cost is only what ' +
       'it takes to buy it; playing any technique costs 1 action.)',
     tags: { move_types: ['play_card'], phases: ['technique'] },
   },
@@ -93,9 +97,9 @@ export const FF_RULE_SECTIONS: RuleSection[] = [
     text:
       'When you play a card with Refine, you may immediately remove up to that many cards from your ' +
       'hand from the game, one at a time — they are gone for good, not discarded. This is how you get ' +
-      'rid of Missteps. You must finish refining, or skip the rest (skip_refine), before you do ' +
+      'rid of Missteps. You must finish refining, or skip the rest, before you do ' +
       'anything else. A player holding physical cards says whether each refined card was a Misstep, ' +
-      'so the server can keep their Misstep count right.',
+      'so the game can keep their Misstep count right.',
     tags: { move_types: ['refine_card', 'skip_refine'] },
   },
   {
