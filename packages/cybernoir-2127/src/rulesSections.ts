@@ -11,6 +11,12 @@
 // literals — the printed rulebook itself disagrees with its own card list
 // (§2 says 18 Locations, §8.2 lists 19), and stale counts were the gate's
 // finding A. The card tables live in get_rules reference data, not here.
+//
+// Players read this text on zekel.games under the game's rules, so it speaks
+// to players only: no tool or field names, no "the server", no rulebook
+// version tags (T63). What the AI assistant needs (get_legal_moves decides
+// what is legal, never invent a rule, card stats in reference data) is in the
+// session-start guidance in index.ts. __tests__/rulesSections.test.ts checks.
 
 import type { RuleSection } from '@zekel/game-kit';
 import { LOCATIONS, PEOPLE } from './data/index.js';
@@ -19,16 +25,6 @@ const L = LOCATIONS.length; // 19 as of v2.0 (Little Ghana)
 const P = PEOPLE.length;
 
 export const CYBERNOIR_RULE_SECTIONS: RuleSection[] = [
-  {
-    id: 'how-to-answer-rules-questions',
-    title: 'CYBERNOIR 2127 — rules reference for THIS implementation (v2.3)',
-    text:
-      'get_legal_moves is the sole authority on what is legal RIGHT NOW; this text explains the ' +
-      'rules behind each action so you can answer questions and explain absences. NEVER invent a ' +
-      'rule from general knowledge — this game exists only here, and this text plus the session\'s ' +
-      'reference data are the arbiter. Card-by-card stats live in get_rules reference data.',
-    tags: {},
-  },
   {
     id: 'overview-and-goal',
     title: 'OVERVIEW & WIN CONDITIONS',
@@ -61,8 +57,8 @@ export const CYBERNOIR_RULE_SECTIONS: RuleSection[] = [
     text:
       `The Hacker secretly chooses a hideout from the ${L} locations and TAKES that Location card ` +
       `out of the Location deck, keeping it facedown as their safehouse card — the deck is then ` +
-      `${L - 1} cards (against an AI Hacker the physical deck keeps all ${L}; the server tracks the ` +
-      'removal). Consequences: a face-up Location on the board can never be the hideout, and a ' +
+      `${L - 1} cards (against an AI Hacker the physical deck keeps all ${L}, because no one can ` +
+      'take out the AI\'s secret card; the game keeps track of it instead). Consequences: a face-up Location on the board can never be the hideout, and a ' +
       'Detective who tracks every card seen (hand, board, discards) narrows the hideout by ' +
       'elimination. The Hacker then secretly gathers the Contact cards of the people RESIDENT at ' +
       'the hideout (0-3 cards; always go through the motions even at population 0 — otherwise you ' +
@@ -104,7 +100,7 @@ export const CYBERNOIR_RULE_SECTIONS: RuleSection[] = [
       'POI card on Booked; multiple cards may share a slot and advance together. At the END of ' +
       'each Detective turn every jailed card advances one slot; a card advancing off Release ' +
       'Pending is released — the POI card returns facedown into the hidden POI deck and the ' +
-      'person may be played again. An arrest NEVER moves anyone already jailed (v2.3). A jailed ' +
+      'person may be played again. An arrest NEVER moves anyone already jailed. A jailed ' +
       'person cannot be played or used as Evidence while jailed — but their Contact card remains ' +
       'in the Hacker\'s deck and may legally be drawn (it is dead in hand until release). The ' +
       'Hacker\'s JAILBREAK (free) removes one person from the track at the cost of giving the ' +
@@ -181,7 +177,7 @@ export const CYBERNOIR_RULE_SECTIONS: RuleSection[] = [
       'card returns facedown to the POI deck, the Contact goes to the Hacker\'s discard (it does ' +
       'NOT count as Evidence); this play cannot be blocked; facedown informants cannot be ' +
       'targeted. ANANSI THE SPIDER: committed AS EVIDENCE (inside whichever witness or motive set ' +
-      'contains him — v2.4), remove ONE informant of your choice — a facedown one by POSITION ' +
+      'contains him), remove ONE informant of your choice — a facedown one by POSITION ' +
       '(returns to the POI deck unseen) or a revealed one by name; if ' +
       'the commit completes all 3 Evidence the final guess fires and the removal is skipped. ' +
       'ICEDEN RIDER: a played Motive set containing an Iceden Collective member wins back one ' +
@@ -206,11 +202,11 @@ export const CYBERNOIR_RULE_SECTIONS: RuleSection[] = [
       'All Evidence plays are FREE (no AP). The Hacker must establish all three: (1) THE WEAPON — ' +
       'one unique card shuffled into the Contacts deck; it has no POI copy, so it can never be an ' +
       'informant, blocked, or arrested — find it and play it; the Weapon is the ONLY single-card ' +
-      'Evidence play. (2) THE WITNESSES (v2.4) — played as ONE COMPLETE SET of 3 Witness cards in ' +
+      'Evidence play. (2) THE WITNESSES — played as ONE COMPLETE SET of 3 Witness cards in ' +
       'a single action (all None-affiliation people are Witnesses); witnesses are never banked one ' +
       'at a time; each card gets the informant check in declared order and ONE accepted block ' +
       'bounces the WHOLE set back to hand. (3) THE MOTIVE — play 3 SETS of 3 ' +
-      'people (v2.1/v2.3): each set is 3 unique people from 3 DIFFERENT affiliations, with AT ' +
+      'people: each set is 3 unique people from 3 DIFFERENT affiliations, with AT ' +
       'MOST TWO gang members per set (gangs: Iceden, Crimson Clan, Chimera), and NO TWO SETS may ' +
       'use the same three affiliations. A set is played as a COMPLETE TRIO — all 3 cards in ONE ' +
       'action; Motive cards are NEVER banked one at a time and there are no partial sets. Each ' +
@@ -223,7 +219,7 @@ export const CYBERNOIR_RULE_SECTIONS: RuleSection[] = [
   },
   {
     id: 'card-abilities',
-    title: 'PEOPLE & ABILITIES (summary — full table in reference data)',
+    title: 'PEOPLE & ABILITIES (summary)',
     text:
       `${P} People exist as two identical decks: the Hacker's Contacts and the Detective's POI. ` +
       'Ability families: WITNESSES (None affiliation; Anansi additionally carries his Evidence ' +
@@ -237,13 +233,14 @@ export const CYBERNOIR_RULE_SECTIONS: RuleSection[] = [
       move_types: ['play_person', 'board_discard_choice', 'discard_retrieval_choice'],
     },
   },
+  // The deck-and-discard-both-empty EXCEPTION below is our own ruling where the
+  // printed rules say nothing; it still waits on the designer.
   {
     id: 'deck-rules',
     title: 'DECKS, HANDS, AND CARD FLOW',
     text:
       'CONTACTS DECK (Hacker): if it runs out, reshuffle the discard pile into a new deck — an ' +
-      'empty Contacts deck is never a wall. EXCEPTION (server ruling on a printed-rules silence, ' +
-      'pending the designer): if the deck AND the discard pile are BOTH empty — every Contact is ' +
+      'empty Contacts deck is never a wall. EXCEPTION: if the deck AND the discard pile are BOTH empty — every Contact is ' +
       'in the Hacker\'s hand or on the table — there is nothing to draw or reshuffle, and DRAW A ' +
       'CONTACT is simply unavailable that turn (no AP may be spent on it). The Hacker has NO hand limit. LOCATION DECK ' +
       '(Detective): NEVER reshuffles (except via Burn the Safehouse); its exhaustion is the ' +

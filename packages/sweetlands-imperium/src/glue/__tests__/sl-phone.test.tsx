@@ -3,6 +3,9 @@
 // board always in view, zoom by land, the side column in the table's menu.
 // It moves no rule and adds no move: everything sent is still a listed move.
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { sweetlandsGlue } from '../index.js';
@@ -259,6 +262,37 @@ describe('the turn panel and the hand on a phone (item 5)', () => {
     fireEvent.click(within(panel()).getByRole('button', { name: /Pick a different piece/ }));
     fireEvent.click(within(panel()).getByRole('button', { name: 'Put back' }));
     expect(win.getAttribute('data-zoom')).toBe('all');
+  });
+
+  it('shows the engine’s whole sentence on each choice, so two choices can be told apart', () => {
+    const double = (id: string, viaRoad: boolean, description: string) =>
+      ({ move_id: id, description, move: { type: 'play_intel', cardId: 'c2', unit: 'leader', viaRoad, takeAction: true }, landing: leaderLanding });
+    const sentences = ['Play double blue (acts twice): move leader around ring and take the blue action.', 'Play double blue (acts twice): move leader via road and take the blue action.'];
+    render(<SlScreen {...phoneProps({ legalMoves: [double('ring', false, sentences[0]!), double('road', true, sentences[1]!)] as LegalMove[] })} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Blue double card/ }));
+    expect([...panel().querySelectorAll('.sl-option-sentence')].map((el) => el.textContent)).toEqual(sentences);
+  });
+
+  it('cuts no words of a choice or of the hand’s hint in the stylesheet', () => {
+    // The page the tests run in lays nothing out, so this reads the rules.
+    const css = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../sl.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /\.sl-option|\.sl-hint/.test(m[1]!));
+    expect(rules.length).toBeGreaterThan(5);
+    for (const [, selector, body] of rules) expect(body, selector!.trim()).not.toMatch(/ellipsis|line-clamp|nowrap|overflow:\s*hidden/);
+  });
+
+  it('says tap on a phone and click on a desktop', () => {
+    const hint = () => screen.getByRole('region', { name: 'Your hand' }).querySelector('.sl-hand-head .sl-hint')!.textContent;
+    const { container } = render(<SlScreen {...phoneProps({ legalMoves: PLAY })} />);
+    expect(hint()).toBe('Tap a card to see where it can take each of your pieces.');
+    fireEvent.click(screen.getByRole('button', { name: /^Red card: Battle/ }));
+    expect(hint()).toBe('Tap the card again to put it back.');
+    expect(container.textContent).not.toMatch(/click/i);
+    cleanup();
+    render(<SlScreen {...slProps({ legalMoves: PLAY })} />);
+    expect(hint()).toBe('Click a card to see where it can take each of your pieces.');
+    fireEvent.click(screen.getByRole('button', { name: /^Red card: Battle/ }));
+    expect(hint()).toBe('Click the card again to put it back.');
   });
 
   it('names each card with its line too, and moves the trade-in into the panel', () => {

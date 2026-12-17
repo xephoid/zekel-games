@@ -1,0 +1,4 @@
+# Every text file has plain LF line endings on every system. Without this, git
+# on Windows may write CRLF, and then the Docker file list and the shell scripts
+# no longer match what the tests and the Docker image expect.
+* text=auto eol=lf

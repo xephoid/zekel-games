@@ -5,7 +5,7 @@
   "description": "Zekel Games' own board games, one package each: the rules as a zekel game module built on @zekel/game-kit, and the screen built on @zekel/glue-kit.",
   "license": "Apache-2.0",
   "scripts": {
-    "build": "tsc -b packages/* && node scripts/copy-assets.mjs",
+    "build": "node scripts/build-games.mjs && node scripts/copy-assets.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",

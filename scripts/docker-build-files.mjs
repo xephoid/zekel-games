@@ -29,6 +29,7 @@ const TOP_LEVEL = new Set([
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
   'tsconfig.base.json',
+  'scripts/build-games.mjs',
   'scripts/copy-assets.mjs',
   'examples/serve.mjs',
 ]);

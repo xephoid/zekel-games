@@ -335,5 +335,6 @@ packages/word-debauchee/src/views.ts
 packages/word-debauchee/tsconfig.json
 pnpm-lock.yaml
 pnpm-workspace.yaml
+scripts/build-games.mjs
 scripts/copy-assets.mjs
 tsconfig.base.json
