@@ -110,7 +110,7 @@ export function NggRulebook({ reference, players = 4 }: NggRulebookProps) {
         <div className="ngr-panel">
           <p className="ngr-rule">{t.map.intro}</p>
           <div className="ngr-wrap">{RESOURCES.map((r) => <Res key={r} resource={r} />)}</div>
-          <div className="ngr-board ngr-scroll"><Board tiles={tiles} letters label={`The ${LAYOUT_NAME[layout]}`} /></div>
+          <div className="ngr-board ngr-wide"><Board tiles={tiles} letters label={`The ${LAYOUT_NAME[layout]}`} /></div>
           <div className="ngr-wrap">
             <span className="ngr-tagchip">{tiles.length} tiles</span>
             {RESOURCES.map((r) => <span key={r} className="ngr-tagchip">{count(r)} {r}</span>)}
@@ -164,7 +164,7 @@ export function NggRulebook({ reference, players = 4 }: NggRulebookProps) {
             <div className="ngr-kicker">Action stack</div>
             <ul className="ngr-stack" aria-label="The action stack, top card first">
               {t.round.stack.cards.map((c, i) => (
-                <li key={i} className={i === 0 ? 'now' : undefined}>
+                <li key={i} className={i === 0 ? 'ngr-now' : undefined}>
                   <FactionChip faction={c.faction} size={20} /><Icon name={c.action} size={14} />
                   <span className="ngr-stack-name">{c.action}</span><span className="ngr-placed">placed {c.placed}</span>
                   <span className="ngr-ord">{i === 0 ? 'NOW' : `#${i + 1}`}</span>
@@ -176,7 +176,7 @@ export function NggRulebook({ reference, players = 4 }: NggRulebookProps) {
         <div className="ngr-panel">
           <h3>Milestone heroes</h3>
           <p className="ngr-rule">{t.round.milestones.intro}</p>
-          <div className="ngr-scroll">
+          <div className="ngr-wide">
             <table>
               <thead><tr><th>Players</th><th className="c">To win</th>{['1st', '2nd', '3rd', '4th', '5th'].map((h) => <th key={h} className="c">{h}</th>)}</tr></thead>
               <tbody>
@@ -216,7 +216,7 @@ export function NggRulebook({ reference, players = 4 }: NggRulebookProps) {
             <div className="ngr-kicker">{t.battle.ladder_title}</div>
             <div className="ngr-ladder">
               {data.ladder.map((u) => (
-                <div key={u.name} className={`ngr-rung${t.battle.example.units.includes(u.name) ? ' acting' : ''}`}>
+                <div key={u.name} className={`ngr-rung${t.battle.example.units.includes(u.name) ? ' ngr-acting' : ''}`}>
                   <span className="ngr-v">{u.init}</span>
                   <Token faction={SIDE_FACTION[u.species] ?? 'The Foundry'} icon={u.name.endsWith('(hero)') ? 'Hero' : u.name} name={u.name} size={22} />
                   <span className="ngr-nm">{u.name}</span><span className="ngr-st">DMG {u.dmg} · DEF {u.def}</span>
@@ -237,7 +237,7 @@ export function NggRulebook({ reference, players = 4 }: NggRulebookProps) {
         <h2 id="ngr-treaties">Treaties</h2>
         <div className="ngr-panel">
           <p className="ngr-rule">{t.treaties.intro}</p>
-          <div className="ngr-scroll">
+          <div className="ngr-wide">
             <table>
               <thead><tr><th>Treaty</th><th className="c">Allies in battle</th><th className="c">Collect on their tiles</th><th className="c">Share hands</th><th className="c">Share a win</th><th className="c">Culture / round</th><th>Can be broken</th></tr></thead>
               <tbody>
@@ -288,7 +288,7 @@ function UnitTable({ side, title, units, note }: { side: 'wizard' | 'robot'; tit
   return (
     <div className={`ngr-panel ngr-seat-${side}`}>
       <div className="ngr-side-head"><FactionChip faction={SIDE_FACTION[side]!} size={28} /><b>{title}</b></div>
-      <div className="ngr-scroll">
+      <div className="ngr-wide">
         <table>
           <thead><tr><th>Unit</th><th>Cost</th><th className="c">Stats</th><th>Notes</th></tr></thead>
           <tbody>

@@ -91,6 +91,20 @@ describe('the Adventurer Olympics screen', () => {
     expect(isSubmissionAllowed('tap', sent, f.legalMoves)).toBe(true);
   });
 
+  it('the map makes room for the Exploring panel only while you pick a slot', () => {
+    // The room itself is in ao-screen.css (.ao-map.placing), which this page does not load.
+    const placing = (f: Fixture, extra: Partial<GameScreenProps> = {}, inputExtra: Partial<GlueInput> = {}) => {
+      const { container } = draw(f, extra, inputExtra);
+      const up = container.querySelector('.ao-map')!.classList.contains('placing');
+      cleanup();
+      return up;
+    };
+    for (const key of ['explore_place-ordinary', 'explore_place-forced', 'explore_place-dungeon_map']) expect(placing(fx(key)), key).toBe(true);
+    for (const key of ['move', 'draw-tile-forced', 'roll-test']) expect(placing(fx(key)), key).toBe(false);
+    const f = fx('explore_place-ordinary');
+    expect(placing(f, { yourTurn: false }, { view: f.watcherView, legalMoves: f.watcherLegalMoves, playerId: f.watcher }), 'a watcher').toBe(false);
+  });
+
   it('"Any rune" lists each listed take and No thanks', () => {
     const f = fx('take_artifact');
     const { onMove } = draw(f);
