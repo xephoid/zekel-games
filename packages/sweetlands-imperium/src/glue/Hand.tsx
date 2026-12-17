@@ -113,7 +113,8 @@ export function Hand({ table, input, picked, onPick, pressable, formFor, onForm,
   const setTrading = trade.onTrading ?? setOwnTrading;
   const [tradeMove, setTradeMove] = useState<LegalMove | null>(null);
   const tradeForm = tradeMove ? formFor(tradeMove) : null;
-  const hint = !playing ? (table.step ? 'Cards are played in step 3.' : '') : picked ? 'Click the card again to put it back.' : 'Click a card to see where it can take each of your pieces.';
+  const press = phone ? 'Tap' : 'Click';
+  const hint = !playing ? (table.step ? 'Cards are played in step 3.' : '') : picked ? `${press} the card again to put it back.` : `${press} a card to see where it can take each of your pieces.`;
 
   return (
     <section className="sl-hand sl-panel" aria-label="Your hand">
